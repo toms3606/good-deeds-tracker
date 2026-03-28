@@ -1,69 +1,50 @@
-# Welcome to your Lovable project
+# WML Prospecting Tool
 
-## Project info
+AI-powered B2B lead search tool using the Claude API.
 
-**URL**: https://lovable.dev/projects/a9a65c25-6156-45e5-a099-dfd1623155aa
+## Features
 
-## How can I edit this code?
+- **AI-Powered Search**: Uses Claude to generate realistic prospect leads based on industry, location, company size, and custom keywords
+- **Results Table**: Sortable, filterable table with relevance scoring
+- **Review Modal**: Detailed view of individual prospects
+- **Location Normalization**: Standardizes city/state/country formatting
+- **CSV Export**: Export to CSV with customizable column mapping for CRM import
+- **API Key Management**: Securely store your Anthropic API key locally
 
-There are several ways of editing your application.
+## Setup
 
-**Use Lovable**
+```bash
+npm install
+```
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/a9a65c25-6156-45e5-a099-dfd1623155aa) and start prompting.
+## Development
 
-Changes made via Lovable will be committed automatically to this repo.
+Run both the API server and Vite dev server:
 
-**Use your preferred IDE**
+```bash
+npm run dev:full
+```
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+Or run them separately:
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+```bash
+# Terminal 1: API proxy server (port 3001)
+npm run server
 
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# Terminal 2: Vite dev server (port 8080)
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+## Usage
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+1. Enter your Anthropic API key in the sidebar
+2. Fill in search criteria (industry, location, company size, keywords)
+3. Click "Find Prospects" to run an AI-powered search
+4. Review results in the table — click the eye icon for details
+5. Select prospects and export to CSV for your CRM
 
-**Use GitHub Codespaces**
+## Architecture
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with .
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/a9a65c25-6156-45e5-a099-dfd1623155aa) and click on Share -> Publish.
-
-## I want to use a custom domain - is that possible?
-
-We don't support custom domains (yet). If you want to deploy your project under your own domain then we recommend using Netlify. Visit our docs for more details: [Custom domains](https://docs.lovable.dev/tips-tricks/custom-domain/)
+- **Frontend**: React + TypeScript + Tailwind CSS + shadcn/ui
+- **Backend**: Express server proxying Claude API calls (avoids CORS issues)
+- **Vite**: Dev server with proxy to backend for seamless development
