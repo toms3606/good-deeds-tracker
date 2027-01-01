@@ -20,7 +20,7 @@ const HeroSection: React.FC = () => {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 mt-8">
             <Button asChild size="lg" className="animate-slide-up rounded-full px-8">
-              <Link to="/dashboard">Get Started</Link>
+              <Link to="/deeds">Get Started</Link>
             </Button>
           </div>
         </div>

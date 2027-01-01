@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
@@ -13,7 +13,6 @@ import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Ideas from "./pages/Ideas";
-import Community from "./pages/Community";
 
 // Create standalone Stats page to simplify routing
 import Stats from "@/components/Stats";
@@ -70,10 +69,9 @@ const App = () => (
                 </ProtectedRoute>
               } 
             />
-            <Route 
-              path="/community" 
-              element={<Community />} 
-            />
+            {/* Old addresses, kept so existing links and bookmarks still work */}
+            <Route path="/dashboard" element={<Navigate to="/deeds" replace />} />
+            <Route path="/community" element={<Navigate to="/ideas" replace />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

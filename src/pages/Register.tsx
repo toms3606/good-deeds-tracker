@@ -35,7 +35,7 @@ const Register: React.FC = () => {
       setIsSubmitting(true);
       await register(name, email, password);
       toast.success('Account created successfully');
-      navigate('/dashboard', { replace: true });
+      navigate('/deeds', { replace: true });
     } catch (error) {
       toast.error('Registration failed');
       console.error('Registration error:', error);

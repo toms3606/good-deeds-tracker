@@ -1,0 +1,22 @@
+export const IDEAS = [
+  "Write a handwritten note of appreciation for a coworker or family member.",
+  "Offer to help an elderly neighbor with grocery shopping or yard work.",
+  "Pay for the coffee or meal of the person behind you in line.",
+  "Donate gently used clothing or household items to a local shelter.",
+  "Call a friend or family member just to ask how they're doing and listen.",
+  "Leave positive sticky notes with encouraging messages in public places.",
+  "Compliment a stranger sincerely about something you notice.",
+  "Volunteer at a local food bank, animal shelter, or community garden.",
+  "Offer to babysit for parents who need a break.",
+  "Make a care package for someone who is ill or going through a difficult time.",
+  "Clean up litter in your neighborhood or local park.",
+  "Share your umbrella with someone on a rainy day.",
+  "Bake cookies or a meal for a neighbor, coworker, or friend.",
+  "Hold the door open for people behind you.",
+  "Send a care package to a military service member.",
+  "Read to children at a local library or to residents at a nursing home.",
+  "Donate blood at a local blood drive.",
+  "Offer to return someone's shopping cart for them.",
+  "Start a community garden in your neighborhood.",
+  "Create a free library box where people can take or leave books."
+];
