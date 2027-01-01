@@ -2,7 +2,10 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CityPicker } from '../../components/CityPicker';
 import { Button, Choices, Message } from '../../components/ui';
+import { addToGoogleCalendar, canDownloadEvent, downloadEvent } from '../../lib/addToCalendar';
+import { canShare, shareDeed } from '../../lib/share';
 import { confirmDelete } from '../../lib/confirm';
 import { addDays, CATEGORIES, formatDay, IMPACTS, newDeedInput, toDay, type Deed, type DeedInput } from '../../lib/deeds';
 import { useDeeds } from '../../lib/DeedsContext';
@@ -11,7 +14,7 @@ import { useTheme } from '../../lib/theme';
 const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 export default function DeedScreen() {
-  const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
+  const { id, title, day } = useLocalSearchParams<{ id: string; title?: string; day?: string }>();
   const { status, deeds } = useDeeds();
   const isNew = id === 'new';
   const deed = deeds.find((d) => d.id === id);
@@ -27,17 +30,17 @@ export default function DeedScreen() {
   return (
     <>
       <Stack.Screen options={{ title: isNew ? 'Add a deed' : 'Edit deed' }} />
-      <DeedForm key={id} deed={deed} startTitle={title} />
+      <DeedForm key={id} deed={deed} startTitle={title} startDay={day} />
     </>
   );
 }
 
-function DeedForm({ deed, startTitle }: { deed?: Deed; startTitle?: string }) {
+function DeedForm({ deed, startTitle, startDay }: { deed?: Deed; startTitle?: string; startDay?: string }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { add, edit, remove } = useDeeds();
   const today = toDay(new Date());
-  const [input, setInput] = useState<DeedInput>(deed ?? newDeedInput(today, startTitle));
+  const [input, setInput] = useState<DeedInput>(deed ?? newDeedInput(startDay ?? today, startTitle));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -107,6 +110,10 @@ function DeedForm({ deed, startTitle }: { deed?: Deed; startTitle?: string }) {
           />
         </Field>
 
+        <Field label="City (optional)">
+          <CityPicker label="City. Optional" value={input.city} onChange={(city) => set({ city })} />
+        </Field>
+
         <Field label="Category (optional)">
           <Choices
             label="Category"
@@ -139,6 +146,31 @@ function DeedForm({ deed, startTitle }: { deed?: Deed; startTitle?: string }) {
         {deed ? (
           <>
             <Button label="Save changes" disabled={busy} onPress={() => save(input.completed)} />
+            {canShare && (
+              <Button
+                kind="plain"
+                label={input.completed ? 'Share this deed' : 'Ask friends to help'}
+                onPress={() => shareDeed(input).catch(() => setError('The share menu could not be opened.'))}
+              />
+            )}
+            {!deed.completed && (
+              <>
+                <Button
+                  kind="plain"
+                  label="Add to Google Calendar"
+                  onPress={() =>
+                    addToGoogleCalendar({ ...deed, ...input }).catch(() => setError('Google Calendar could not be opened.'))
+                  }
+                />
+                {canDownloadEvent && (
+                  <Button
+                    kind="plain"
+                    label="Add to Apple or other calendar"
+                    onPress={() => downloadEvent({ ...deed, ...input })}
+                  />
+                )}
+              </>
+            )}
             <Button
               kind="danger"
               label="Delete deed"

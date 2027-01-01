@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addDays, createDeed, editDeed, formatDay, newDeedInput, parseDeed, splitDeeds, toDay } from './deeds.ts';
+import { addDays, createDeed, deedsByCity, editDeed, formatDay, newDeedInput, parseDeed, splitDeeds, toDay } from './deeds.ts';
 
 test('a day stays the same day late at night and early in the morning', () => {
   assert.equal(toDay(new Date(2027, 0, 5, 0, 1)), '2027-01-05');
@@ -49,4 +49,12 @@ test('damaged stored data is skipped', () => {
   for (const bad of [null, '', '{', 'null', '{}', '{"id":"1","title":"x","createdAt":"y","day":"soon"}']) {
     assert.equal(parseDeed(bad), null);
   }
+});
+
+test('older deeds without a city still open, and cities count only done deeds', () => {
+  const { city: _, ...old } = createDeed(newDeedInput('2027-01-01', 'Old'));
+  assert.equal(parseDeed(JSON.stringify(old))?.city, null);
+  const paris = { name: 'Paris', region: '', country: 'FR', lat: 48.85, lng: 2.35 };
+  const make = (completed: boolean) => createDeed({ ...newDeedInput('2027-01-01', 'x'), city: paris, completed });
+  assert.deepEqual(deedsByCity([make(true), make(true), make(false)]), [{ city: paris, count: 2 }]);
 });

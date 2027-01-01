@@ -9,8 +9,10 @@ npm test           # deed and date logic
 npm run typecheck
 ```
 
-- `src/app/`: screens (My deeds, Ideas, add or edit a deed)
+- `src/app/`: screens (My deeds, Calendar, Ideas, Map, add or edit a deed)
 - `src/lib/deeds.ts`: deed rules, kept free of phone code so they can be tested
 - `src/lib/storage.ts`: the only file that reads and writes phone storage
 
-Still to set before store builds: the app's permanent iPhone and Android IDs, its icon and its splash screen. The icon files in `assets/` are Expo's placeholders.
+City data comes from GeoNames (CC BY 4.0), so the credit on the Map screen must stay. `scripts/build-places.js` rebuilds it.
+
+Still to set before store builds: the app's permanent iPhone and Android IDs, and the final logo in `assets/`.

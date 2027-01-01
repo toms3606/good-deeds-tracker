@@ -1,5 +1,7 @@
 // Plain deed logic with no phone or storage code, so it can be tested on its own.
 
+import type { City } from './places.ts';
+
 export const CATEGORIES = [
   'Family',
   'Friends',
@@ -25,6 +27,8 @@ export type DeedInput = {
   category: Category | null;
   impact: Impact;
   completed: boolean;
+  /** Where it happened, to the city and no closer. */
+  city: City | null;
 };
 
 export type Deed = DeedInput & {
@@ -71,6 +75,7 @@ export const newDeedInput = (today: Day, title = ''): DeedInput => ({
   category: null,
   impact: 'small',
   completed: false,
+  city: null,
 });
 
 const makeId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
@@ -96,6 +101,7 @@ const clean = (input: DeedInput): DeedInput => ({
   category: input.category,
   impact: input.impact,
   completed: input.completed,
+  city: input.city,
 });
 
 /** Planned deeds soonest first, completed deeds newest first. */
@@ -108,6 +114,19 @@ export const splitDeeds = (deeds: Deed[]) => ({
     .sort((a, b) => b.day.localeCompare(a.day) || b.createdAt.localeCompare(a.createdAt)),
 });
 
+/** Cities with the number of deeds done in each, busiest first. */
+export const deedsByCity = (deeds: Deed[]) => {
+  const totals = new Map<string, { city: City; count: number }>();
+  for (const { city, completed } of deeds) {
+    if (!city || !completed) continue;
+    const key = [city.name, city.region, city.country, city.lat, city.lng].join('|');
+    const entry = totals.get(key) ?? { city, count: 0 };
+    entry.count += 1;
+    totals.set(key, entry);
+  }
+  return [...totals.values()].sort((a, b) => b.count - a.count || a.city.name.localeCompare(b.city.name));
+};
+
 /** Reads one stored deed. Returns null for anything damaged instead of crashing the app. */
 export const parseDeed = (json: string | null): Deed | null => {
   if (!json) return null;
@@ -118,7 +137,8 @@ export const parseDeed = (json: string | null): Deed | null => {
       typeof d.title === 'string' &&
       typeof d.createdAt === 'string' &&
       /^\d{4}-\d{2}-\d{2}$/.test(d.day);
-    return valid ? (d as Deed) : null;
+    // Deeds saved before cities were added have none.
+    return valid ? { ...d, city: d.city ?? null } : null;
   } catch {
     return null;
   }
