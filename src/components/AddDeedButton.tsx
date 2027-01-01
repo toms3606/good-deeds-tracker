@@ -10,8 +10,8 @@ const AddDeedButton: React.FC = () => {
   const [open, setOpen] = useState(false);
   const location = useLocation();
   
-  // Don't render the button on the deeds, schedule, or community page
-  if (location.pathname === '/deeds' || location.pathname === '/schedule' || location.pathname === '/community') {
+  // Don't render the button on the deeds or schedule page
+  if (location.pathname === '/deeds' || location.pathname === '/schedule') {
     return null;
   }
   

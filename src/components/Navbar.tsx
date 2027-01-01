@@ -55,9 +55,6 @@ const Navbar: React.FC = () => {
           <Link to="/impact" className="text-foreground/80 hover:text-foreground transition-colors">
             Impact
           </Link>
-          <Link to="/community" className="text-foreground/80 hover:text-foreground transition-colors">
-            Community
-          </Link>
         </nav>
         
         <div className="flex items-center gap-4 flex-1 justify-end">

@@ -19,7 +19,7 @@ const Login: React.FC = () => {
   const location = useLocation();
   
   // Get the redirect path or default to dashboard
-  const from = location.state?.from || '/dashboard';
+  const from = location.state?.from || '/deeds';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
