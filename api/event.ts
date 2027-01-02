@@ -21,8 +21,8 @@ const MAX_REDIRECTS = 4;
 const TIMEOUT_MS = 8000;
 const USER_AGENT = 'GoodDeedsTracker/1.0 (+https://gooddeedstracker.com)';
 
-// Idealist's terms don't allow automated reading. People can still save the link itself.
-const NOT_READ = ['idealist.org'];
+// The terms of these sites don't allow automated reading. People can still save the link itself.
+const NOT_READ = /(^|\.)(idealist\.org|eventbrite\.[a-z.]+)$/;
 
 // Addresses that are not on the public internet, so this can't be used to reach private systems.
 const PRIVATE = new BlockList();
@@ -55,7 +55,7 @@ export const pageUrl = (value: string): URL | null => {
   const host = url.hostname;
   if (url.protocol !== 'https:' || url.port || url.username || url.password) return null;
   if (isIP(host.replace(/^\[|\]$/g, '')) || !host.includes('.')) return null;
-  if (NOT_READ.some((site) => host === site || host.endsWith(`.${site}`))) return null;
+  if (NOT_READ.test(host)) return null;
   return url;
 };
 
