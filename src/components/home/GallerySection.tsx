@@ -46,17 +46,18 @@ const galleryImages = [
 
 const GallerySection: React.FC = () => {
   return (
-    <section className="relative py-16 md:py-24 bg-white">
+    <section className="relative py-10 md:py-24 bg-white">
       <div className="container px-4 md:px-6 relative z-10">
         <h2 className="text-2xl md:text-4xl font-bold text-center mb-4">Start with a Simple Deed</h2>
-        <h3 className="text-xl md:text-2xl font-medium text-center mb-8 text-muted-foreground">Everyday Acts of Kindness Make a World of Difference</h3>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+        <h3 className="text-base md:text-2xl font-medium text-center mb-6 md:mb-8 text-muted-foreground">Everyday Acts of Kindness Make a World of Difference</h3>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
           {galleryImages.map((image, index) => (
             <div key={index} className="overflow-hidden rounded-lg shadow-md bg-white dark:bg-gray-800 hover:shadow-lg transition-all duration-300 animate-slide-up" style={{ animationDelay: `${index * 100}ms` }}>
               <AspectRatio ratio={3/2}>
                 <img 
                   src={image.src} 
                   alt={image.alt} 
+                  loading="lazy"
                   className="w-full h-full object-cover transition-transform hover:scale-105 duration-300"
                 />
               </AspectRatio>

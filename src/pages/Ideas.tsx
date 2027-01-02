@@ -1,183 +1,99 @@
-
 import React, { useState } from 'react';
-import { Sparkles, SendHorizonal, RefreshCw } from 'lucide-react';
+import { Plus, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { useToast } from '@/hooks/use-toast';
-import Navbar from '@/components/Navbar';
+import PageLayout from '@/components/PageLayout';
+import ChoiceGroup from '@/components/ChoiceGroup';
+import { useDeedForm } from '@/contexts/DeedFormContext';
 
-const SAMPLE_PROMPTS = [
-  "What's a simple act of kindness I can do for a coworker?",
-  "How can I help an elderly neighbor?",
-  "What are some ways to show kindness to my family today?",
-  "What's a kind act I can do for someone I don't know?",
-  "How can I show kindness to someone going through a hard time?"
+// Each idea's category is one of DEED_CATEGORIES, so it can be filled in when the idea is added.
+const IDEAS: { text: string; category: string }[] = [
+  { category: 'Family', text: 'Write a handwritten note of appreciation for a family member' },
+  { category: 'Family', text: "Call a family member just to ask how they're doing, and listen" },
+  { category: 'Family', text: "Do a chore that's usually someone else's" },
+  { category: 'Family', text: 'Cook a favorite meal for someone at home' },
+  { category: 'Friends', text: 'Write a thank-you note to a coworker' },
+  { category: 'Friends', text: 'Make a care package for someone who is ill or having a hard time' },
+  { category: 'Friends', text: 'Offer to babysit for parents who need a break' },
+  { category: 'Friends', text: 'Bake cookies or a meal for a friend or coworker' },
+  { category: 'Strangers', text: 'Pay for the coffee of the person behind you in line' },
+  { category: 'Strangers', text: 'Give a stranger a sincere compliment' },
+  { category: 'Strangers', text: 'Share your umbrella with someone on a rainy day' },
+  { category: 'Strangers', text: "Return someone's shopping cart for them" },
+  { category: 'Strangers', text: 'Send a care package to a military service member' },
+  { category: 'Community', text: 'Help an elderly neighbor with groceries or yard work' },
+  { category: 'Community', text: 'Donate gently used clothing to a local shelter' },
+  { category: 'Community', text: 'Volunteer at a local food bank' },
+  { category: 'Community', text: 'Read to children at a library or residents at a nursing home' },
+  { category: 'Community', text: 'Donate blood at a local blood drive' },
+  { category: 'Environment', text: 'Clean up litter in your neighborhood or local park' },
+  { category: 'Environment', text: 'Help out at a community garden' },
+  { category: 'Environment', text: 'Plant flowers that bees and butterflies like' },
+  { category: 'Animals', text: 'Volunteer at a local animal shelter' },
+  { category: 'Animals', text: 'Donate old towels and blankets to an animal shelter' },
+  { category: 'Animals', text: "Walk a neighbor's dog when they're busy" },
 ];
 
-const KIND_ACT_SUGGESTIONS = [
-  "Write a handwritten note of appreciation for a coworker or family member.",
-  "Offer to help an elderly neighbor with grocery shopping or yard work.",
-  "Pay for the coffee or meal of the person behind you in line.",
-  "Donate gently used clothing or household items to a local shelter.",
-  "Call a friend or family member just to ask how they're doing and listen.",
-  "Leave positive sticky notes with encouraging messages in public places.",
-  "Compliment a stranger sincerely about something you notice.",
-  "Volunteer at a local food bank, animal shelter, or community garden.",
-  "Offer to babysit for parents who need a break.",
-  "Make a care package for someone who is ill or going through a difficult time.",
-  "Clean up litter in your neighborhood or local park.",
-  "Share your umbrella with someone on a rainy day.",
-  "Bake cookies or a meal for a neighbor, coworker, or friend.",
-  "Hold the door open for people behind you.",
-  "Send a care package to a military service member.",
-  "Read to children at a local library or to residents at a nursing home.",
-  "Donate blood at a local blood drive.",
-  "Offer to return someone's shopping cart for them.",
-  "Start a community garden in your neighborhood.",
-  "Create a free library box where people can take or leave books."
-];
+const FILTERS = ['All', ...new Set(IDEAS.map((i) => i.category))].map((c) => ({ value: c, label: c }));
+const SHOWN = 5;
+
+const shuffle = () => {
+  const list = [...IDEAS];
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+};
 
 const IdeasPage: React.FC = () => {
-  const [prompt, setPrompt] = useState<string>('');
-  const [response, setResponse] = useState<string>('');
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const { toast } = useToast();
+  const { addDeed } = useDeedForm();
+  const [ideas, setIdeas] = useState(shuffle);
+  const [start, setStart] = useState(0);
+  const [filter, setFilter] = useState('All');
 
-  const generateResponse = async (userPrompt: string) => {
-    if (!userPrompt.trim()) {
-      toast({
-        title: "Please enter a prompt",
-        description: "Try asking for an act of kindness idea",
-        variant: "destructive",
-      });
-      return;
+  const matching = filter === 'All' ? ideas : ideas.filter((i) => i.category === filter);
+  const shown = matching.slice(start, start + SHOWN);
+
+  const showMore = () => {
+    if (start + SHOWN < matching.length) {
+      setStart(start + SHOWN);
+    } else {
+      setIdeas(shuffle());
+      setStart(0);
     }
-
-    setIsLoading(true);
-    
-    try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      const numSuggestions = Math.floor(Math.random() * 2) + 2;
-      const shuffled = [...KIND_ACT_SUGGESTIONS].sort(() => 0.5 - Math.random());
-      const selected = shuffled.slice(0, numSuggestions);
-      
-      const formattedResponse = `Here are some acts of kindness you could try:\n\n${selected.map(s => `• ${s}`).join('\n\n')}`;
-      
-      setResponse(formattedResponse);
-    } catch (error) {
-      toast({
-        title: "Error generating ideas",
-        description: "Please try again later",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    generateResponse(prompt);
-  };
-
-  const handleUseSamplePrompt = (samplePrompt: string) => {
-    setPrompt(samplePrompt);
-    generateResponse(samplePrompt);
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <div className="container max-w-5xl pt-24 pb-16 px-4 md:px-6">
-        <div className="flex flex-col items-center text-center mb-10">
-          <Sparkles className="h-12 w-12 text-primary mb-4" />
-          <h1 className="text-4xl font-bold mb-3 animate-fade-in">Get Deeds Ideas</h1>
-          <p className="text-muted-foreground max-w-2xl">
-            Need inspiration for your next good deed? Ask for ideas and get suggestions for acts of kindness.
-          </p>
-        </div>
+    <PageLayout title="Ideas" description="Find a kind thing to do, then add it to your deeds.">
+      <ChoiceGroup
+        label="Who or what do you want to help?"
+        options={FILTERS}
+        value={filter}
+        onChange={(v) => { setFilter(v); setStart(0); }}
+      />
 
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
-          {SAMPLE_PROMPTS.slice(0, 3).map((samplePrompt, index) => (
-            <Card 
-              key={index} 
-              className="cursor-pointer hover:bg-primary/30 transition-colors"
-              onClick={() => handleUseSamplePrompt(samplePrompt)}
+      <ul className="mt-6 space-y-3" aria-live="polite">
+        {shown.map((idea) => (
+          <li key={idea.text} className="flex items-center gap-3 rounded-xl border bg-card p-4 shadow-sm">
+            <p className="min-w-0 flex-1">{idea.text}</p>
+            <Button
+              variant="outline"
+              className="shrink-0"
+              aria-label={`Add: ${idea.text}`}
+              onClick={() => addDeed({ title: idea.text, category: idea.category })}
             >
-              <CardContent className="pt-6">
-                <p className="text-sm">{samplePrompt}</p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+              <Plus /> Add
+            </Button>
+          </li>
+        ))}
+      </ul>
 
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle className="text-xl">Ask for Kind Ideas</CardTitle>
-          </CardHeader>
-          <form onSubmit={handleSubmit}>
-            <CardContent>
-              <Textarea
-                placeholder="What kind of good deed are you looking for?"
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                className="min-h-[120px]"
-              />
-            </CardContent>
-            <CardFooter className="flex justify-between">
-              <Button 
-                type="button" 
-                onClick={() => {
-                  const randomIndex = Math.floor(Math.random() * SAMPLE_PROMPTS.length);
-                  setPrompt(SAMPLE_PROMPTS[randomIndex]);
-                }}
-              >
-                <RefreshCw className="mr-2 h-4 w-4" />
-                Random Prompt
-              </Button>
-              <Button 
-                type="submit" 
-                disabled={isLoading}
-              >
-                {isLoading ? (
-                  <>
-                    <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
-                    Thinking...
-                  </>
-                ) : (
-                  <>
-                    <SendHorizonal className="mr-2 h-4 w-4" />
-                    Get Ideas
-                  </>
-                )}
-              </Button>
-            </CardFooter>
-          </form>
-        </Card>
-
-        {response && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-xl">Kindness Suggestions</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="whitespace-pre-wrap">{response}</div>
-            </CardContent>
-            <CardFooter>
-              <Button 
-                onClick={() => generateResponse(prompt)}
-                disabled={isLoading}
-              >
-                <RefreshCw className="mr-2 h-4 w-4" />
-                Generate More Ideas
-              </Button>
-            </CardFooter>
-          </Card>
-        )}
-      </div>
-    </div>
+      {matching.length > SHOWN && (
+        <Button variant="ghost" className="mt-4 w-full text-primary" onClick={showMore}>
+          <RefreshCw /> Show different ideas
+        </Button>
+      )}
+    </PageLayout>
   );
 };
 

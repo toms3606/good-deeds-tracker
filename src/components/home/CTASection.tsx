@@ -2,15 +2,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Star } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 
 const CTASection: React.FC = () => {
-  React.useEffect(() => {
-    console.log("CTA Section mounted, checking image loading");
-  }, []);
+  const { user } = useAuth();
 
   return (
-    <section className="relative py-20 md:py-28 overflow-hidden bg-transparent">
+    <section className="relative py-12 md:py-28 overflow-hidden bg-transparent">
       {/* Background image with improved visibility properties */}
       <div 
         className="absolute inset-0 w-full h-full bg-cover bg-center opacity-60"
@@ -32,12 +31,12 @@ const CTASection: React.FC = () => {
               />
             ))}
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold">Ready to Build Your Legacy of Kindness?</h2>
+          <h2 className="text-2xl md:text-4xl font-bold">Ready to Build Your Legacy of Kindness?</h2>
           <p className="text-muted-foreground max-w-[600px]">
             Make the world a better place, one good deed at a time.
           </p>
           <Button asChild size="lg" className="mt-4 rounded-full px-8">
-            <Link to="/register">Get Started</Link>
+            <Link to="/deeds">{user ? 'Go to your deeds' : 'Get Started'}</Link>
           </Button>
         </div>
       </div>

@@ -1,11 +1,11 @@
 
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { HandHeart } from 'lucide-react';
+import Logo from '@/components/Logo';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 
@@ -17,6 +17,7 @@ const Register: React.FC = () => {
   
   const { register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,8 +35,7 @@ const Register: React.FC = () => {
     try {
       setIsSubmitting(true);
       await register(name, email, password);
-      toast.success('Account created successfully');
-      navigate('/deeds', { replace: true });
+      navigate(location.state?.from || '/deeds', { replace: true });
     } catch (error) {
       toast.error('Registration failed');
       console.error('Registration error:', error);
@@ -45,16 +45,16 @@ const Register: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
-      <Link to="/" className="flex items-center gap-2 mb-8 group">
-        <HandHeart className="h-8 w-8 text-primary group-hover:animate-float transition-transform" />
+    <div className="min-h-screen flex flex-col items-center bg-background p-4 pt-8 sm:justify-center">
+      <Link to="/" className="flex items-center gap-2 mb-6 group">
+        <Logo className="h-8 w-8 text-primary group-hover:animate-float transition-transform" />
         <span className="font-medium text-2xl tracking-tight">Good Deeds</span>
       </Link>
       
       <Card className="w-full max-w-md animate-fade-in">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">Create an Account</CardTitle>
-          <CardDescription>Start tracking your good deeds today</CardDescription>
+          <CardDescription>Your deeds are saved in this browser, on this device only.</CardDescription>
         </CardHeader>
         
         <CardContent>
@@ -63,6 +63,7 @@ const Register: React.FC = () => {
               <Label htmlFor="name">Name</Label>
               <Input 
                 id="name" 
+                autoComplete="name"
                 type="text" 
                 placeholder="Your Name" 
                 value={name} 
@@ -75,6 +76,8 @@ const Register: React.FC = () => {
               <Label htmlFor="email">Email</Label>
               <Input 
                 id="email" 
+                autoComplete="email"
+                inputMode="email"
                 type="email" 
                 placeholder="your@email.com" 
                 value={email} 
@@ -87,6 +90,7 @@ const Register: React.FC = () => {
               <Label htmlFor="password">Password</Label>
               <Input 
                 id="password" 
+                autoComplete="new-password"
                 type="password" 
                 placeholder="••••••••" 
                 value={password} 
@@ -107,16 +111,9 @@ const Register: React.FC = () => {
         <CardFooter className="flex flex-col space-y-4">
           <div className="text-sm text-center text-muted-foreground">
             Already have an account?{' '}
-            <Link to="/login" className="text-primary hover:underline">
+            <Link to="/login" state={location.state} className="inline-block py-2 font-medium text-primary underline">
               Sign in
             </Link>
-          </div>
-          
-          <div className="text-xs text-center text-muted-foreground">
-            By creating an account, you agree to our 
-            <Link to="/terms" className="text-primary hover:underline mx-1">Terms of Service</Link>
-            and
-            <Link to="/privacy" className="text-primary hover:underline mx-1">Privacy Policy</Link>
           </div>
         </CardFooter>
       </Card>

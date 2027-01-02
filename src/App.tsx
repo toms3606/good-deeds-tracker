@@ -14,23 +14,17 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Ideas from "./pages/Ideas";
 
-// Create standalone Stats page to simplify routing
 import Stats from "@/components/Stats";
-import Navbar from "./components/Navbar";
+import PageLayout from "@/components/PageLayout";
+import ScrollToTop from "@/components/ScrollToTop";
+import { DeedFormProvider } from "@/contexts/DeedFormContext";
 
 const queryClient = new QueryClient();
 
-// Create standalone page for Stats (now Impact)
 const Impact = () => (
-  <div className="min-h-screen bg-background">
-    <Navbar />
-    <ProtectedRoute>
-      <div className="container max-w-7xl pt-24 pb-16 px-4 md:px-6">
-        <h1 className="text-4xl font-bold mb-8 animate-fade-in">Your Impact</h1>
-        <Stats />
-      </div>
-    </ProtectedRoute>
-  </div>
+  <PageLayout title="Your Impact" description="See how your kindness adds up.">
+    <Stats />
+  </PageLayout>
 );
 
 const App = () => (
@@ -38,8 +32,11 @@ const App = () => (
     <AuthProvider>
       <TooltipProvider>
         <Toaster />
-        <Sonner />
+        {/* At the top, so messages never cover the phone menu */}
+        <Sonner position="top-center" />
         <BrowserRouter>
+          <ScrollToTop />
+          <DeedFormProvider>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/login" element={<Login />} />
@@ -60,7 +57,14 @@ const App = () => (
                 </ProtectedRoute>
               } 
             />
-            <Route path="/impact" element={<Impact />} />
+            <Route 
+              path="/impact" 
+              element={
+                <ProtectedRoute>
+                  <Impact />
+                </ProtectedRoute>
+              } 
+            />
             <Route 
               path="/ideas" 
               element={
@@ -74,6 +78,7 @@ const App = () => (
             <Route path="/community" element={<Navigate to="/ideas" replace />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </DeedFormProvider>
         </BrowserRouter>
       </TooltipProvider>
     </AuthProvider>

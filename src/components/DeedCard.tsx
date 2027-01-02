@@ -1,98 +1,64 @@
-
 import React from 'react';
+import { Check, ChevronRight } from 'lucide-react';
+import { toast } from 'sonner';
 import { Deed } from '@/types/deed';
-import { formatDate } from '@/utils/deedUtils';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Check, Heart, Star, RefreshCw } from 'lucide-react';
-import { Button } from './ui/button';
+import { formatDate, updateDeed } from '@/utils/deedUtils';
+import { useDeedForm } from '@/contexts/DeedFormContext';
+import { cn } from '@/lib/utils';
 
-interface DeedCardProps {
-  deed: Deed;
-  onComplete?: (id: string) => void;
-  onEdit?: (deed: Deed) => void;
-  onMarkPending?: (id: string) => void;
-}
+/** One deed: tap the circle to mark it done or not done, tap the rest to edit it. */
+const DeedCard: React.FC<{ deed: Deed }> = ({ deed }) => {
+  const { editDeed } = useDeedForm();
 
-const impactIcons = {
-  small: <Heart className="h-4 w-4" />,
-  medium: <Heart className="h-4 w-4" />,
-  large: <Star className="h-4 w-4" />
-};
+  const toggleDone = () => {
+    updateDeed({ ...deed, completed: !deed.completed });
+    toast.success(deed.completed ? 'Moved back to planned' : 'Marked as done. Nice work!', {
+      action: { label: 'Undo', onClick: () => updateDeed(deed) },
+    });
+  };
 
-const impactColors = {
-  small: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-  medium: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
-  large: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
-};
+  const details = [
+    formatDate(deed.date),
+    deed.recipient && `For ${deed.recipient}`,
+    deed.category,
+    `${deed.impact[0].toUpperCase()}${deed.impact.slice(1)} impact`,
+  ].filter(Boolean);
 
-const DeedCard: React.FC<DeedCardProps> = ({ deed, onComplete, onEdit, onMarkPending }) => {
   return (
-    <Card className="glass-card card-hover overflow-hidden animate-scale-in">
-      <CardHeader className="pb-2">
-        <div className="flex justify-between items-start">
-          <div className="flex items-start gap-2">
-            {/* Checkbox for pending deeds */}
-            {onComplete && !deed.completed && (
-              <div className="pt-1">
-                <Checkbox 
-                  id={`complete-${deed.id}`}
-                  checked={deed.completed}
-                  onCheckedChange={() => onComplete(deed.id)}
-                />
-              </div>
-            )}
-            <CardTitle 
-              className={`text-lg ${!deed.completed && onEdit ? "cursor-pointer hover:text-primary transition-colors" : ""}`}
-              onClick={() => !deed.completed && onEdit && onEdit(deed)}
-            >
-              {deed.title}
-            </CardTitle>
-          </div>
-          <Badge className={`${impactColors[deed.impact]} flex items-center gap-1`}>
-            {impactIcons[deed.impact]} {deed.impact}
-          </Badge>
-        </div>
-      </CardHeader>
-      <CardContent className="pb-2">
-        <p className="text-muted-foreground mb-2">{deed.description}</p>
-        <div className="flex flex-wrap gap-2 mt-2">
-          <Badge variant="outline" className="bg-background/50">
-            {deed.category}
-          </Badge>
-          <Badge variant="outline" className="bg-background/50">
-            For: {deed.recipient}
-          </Badge>
-        </div>
-      </CardContent>
-      <CardFooter className="flex justify-between pt-2">
-        <div className="text-sm text-muted-foreground">
-          {formatDate(deed.date)}
-        </div>
-        {/* Show completed badge for completed deeds */}
-        {deed.completed && (
-          <div className="flex items-center gap-2">
-            <Badge variant="outline" className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 flex items-center gap-1">
-              <Check className="h-4 w-4 text-green-800 dark:text-green-200" />
-              Completed
-            </Badge>
-            {/* Add Mark as Pending button */}
-            {onMarkPending && (
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="h-7 flex items-center gap-1"
-                onClick={() => onMarkPending(deed.id)}
-              >
-                <RefreshCw className="h-3 w-3" />
-                Mark Pending
-              </Button>
-            )}
-          </div>
-        )}
-      </CardFooter>
-    </Card>
+    <div className="flex items-stretch rounded-xl border bg-card shadow-sm">
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={deed.completed}
+        aria-label={`Done: ${deed.title}`}
+        onClick={toggleDone}
+        className="group flex w-14 shrink-0 justify-center rounded-l-xl pt-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span
+          className={cn(
+            'flex h-7 w-7 items-center justify-center rounded-full border-2 border-primary transition-colors',
+            deed.completed ? 'bg-primary text-primary-foreground' : 'text-transparent group-hover:bg-primary/10'
+          )}
+        >
+          <Check className="h-4 w-4" strokeWidth={3} />
+        </span>
+      </button>
+      <button
+        type="button"
+        onClick={() => editDeed(deed)}
+        className="flex min-w-0 flex-1 items-center gap-2 rounded-r-xl py-4 pr-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block break-words text-base font-medium leading-snug">{deed.title}</span>
+          {deed.description && (
+            <span className="mt-1 line-clamp-2 block break-words text-sm text-muted-foreground">{deed.description}</span>
+          )}
+          <span className="mt-1 block break-words text-sm text-muted-foreground">{details.join(' · ')}</span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+        <span className="sr-only">Edit</span>
+      </button>
+    </div>
   );
 };
 
