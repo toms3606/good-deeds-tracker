@@ -3,6 +3,7 @@ import { Plus, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import PageLayout from '@/components/PageLayout';
 import ChoiceGroup from '@/components/ChoiceGroup';
+import LocalEvents from '@/components/LocalEvents';
 import { useDeedForm } from '@/contexts/DeedFormContext';
 
 // Each idea's category is one of DEED_CATEGORIES, so it can be filled in when the idea is added.
@@ -65,6 +66,9 @@ const IdeasPage: React.FC = () => {
 
   return (
     <PageLayout title="Ideas" description="Find a kind thing to do, then add it to your deeds.">
+      <LocalEvents />
+
+      <h2 className="mb-3 mt-8 text-lg font-semibold">Ideas for anywhere</h2>
       <ChoiceGroup
         label="Who or what do you want to help?"
         options={FILTERS}
