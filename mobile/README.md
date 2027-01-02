@@ -15,4 +15,4 @@ npm run typecheck
 
 City data comes from GeoNames (CC BY 4.0), so the credit on the Map screen must stay. `scripts/build-places.js` rebuilds it.
 
-Still to set before store builds: the app's permanent iPhone and Android IDs, and the final logo in `assets/`.
+Still to set before store builds: the app's permanent iPhone and Android IDs.
