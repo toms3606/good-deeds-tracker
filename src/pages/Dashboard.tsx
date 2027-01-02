@@ -4,8 +4,10 @@ import { Plus } from 'lucide-react';
 import PageLayout from '@/components/PageLayout';
 import { IdeasIcon } from '@/components/MenuIcons';
 import DeedCard from '@/components/DeedCard';
+import SelectionBar from '@/components/SelectionBar';
 import { Button } from '@/components/ui/button';
 import { useDeeds } from '@/hooks/use-deeds';
+import { useDeedSelection } from '@/hooks/use-deed-selection';
 import { useDeedForm } from '@/contexts/DeedFormContext';
 
 const SavedNote = () => (
@@ -20,6 +22,7 @@ const Dashboard: React.FC = () => {
 
   const planned = deeds.filter((d) => !d.completed).sort((a, b) => a.date.getTime() - b.date.getTime());
   const done = deeds.filter((d) => d.completed).sort((a, b) => b.date.getTime() - a.date.getTime());
+  const selection = useDeedSelection([...planned, ...done]);
 
   if (deeds.length === 0) {
     return (
@@ -42,7 +45,8 @@ const Dashboard: React.FC = () => {
   }
 
   return (
-    <PageLayout title="Your Deeds" description="Tap the circle when a deed is done. Tap a deed to change it.">
+    <PageLayout title="Your Deeds" description="Tap Completed when a deed is done. Tap circles to select several at once.">
+      <SelectionBar selection={selection} />
       <div className="space-y-8">
         <section aria-labelledby="planned-heading">
           <h2 id="planned-heading" className="mb-3 text-lg font-semibold">Planned ({planned.length})</h2>
@@ -54,14 +58,14 @@ const Dashboard: React.FC = () => {
               </Button>
             </div>
           ) : (
-            <div className="space-y-3">{planned.map((deed) => <DeedCard key={deed.id} deed={deed} />)}</div>
+            <div className="space-y-3">{planned.map((deed) => <DeedCard key={deed.id} deed={deed} selection={selection} />)}</div>
           )}
         </section>
 
         {done.length > 0 && (
           <section aria-labelledby="done-heading">
-            <h2 id="done-heading" className="mb-3 text-lg font-semibold">Done ({done.length})</h2>
-            <div className="space-y-3">{done.map((deed) => <DeedCard key={deed.id} deed={deed} />)}</div>
+            <h2 id="done-heading" className="mb-3 text-lg font-semibold">Completed ({done.length})</h2>
+            <div className="space-y-3">{done.map((deed) => <DeedCard key={deed.id} deed={deed} selection={selection} />)}</div>
           </section>
         )}
       </div>

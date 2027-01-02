@@ -4,7 +4,9 @@ import { Plus } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Button } from '@/components/ui/button';
 import DeedCard from '@/components/DeedCard';
+import SelectionBar from '@/components/SelectionBar';
 import { useDeeds } from '@/hooks/use-deeds';
+import { useDeedSelection } from '@/hooks/use-deed-selection';
 import { useDeedForm } from '@/contexts/DeedFormContext';
 
 const CalendarView: React.FC = () => {
@@ -16,6 +18,7 @@ const CalendarView: React.FC = () => {
   const shown = deeds
     .filter((d) => (day ? isSameDay(d.date, day) : !d.completed && d.date >= today))
     .sort((a, b) => a.date.getTime() - b.date.getTime());
+  const selection = useDeedSelection(shown);
 
   return (
     <div className="grid gap-6 md:grid-cols-[22rem_1fr] md:items-start">
@@ -56,7 +59,10 @@ const CalendarView: React.FC = () => {
             {day ? 'No deeds on this day.' : 'Nothing coming up yet.'}
           </p>
         ) : (
-          <div className="space-y-3">{shown.map((deed) => <DeedCard key={deed.id} deed={deed} />)}</div>
+          <>
+            <SelectionBar selection={selection} />
+            <div className="space-y-3">{shown.map((deed) => <DeedCard key={deed.id} deed={deed} selection={selection} />)}</div>
+          </>
         )}
         {day && (
           <Button

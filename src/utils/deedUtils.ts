@@ -63,14 +63,15 @@ export const addDeed = (deed: Omit<Deed, 'id'>): Deed => {
   return newDeed;
 };
 
+// Update several deeds at once
+export const updateDeeds = (updated: Deed[]): void => {
+  const byId = new Map(updated.map(deed => [deed.id, deed]));
+  saveDeeds(getDeeds().map(deed => byId.get(deed.id) ?? deed));
+};
+
 // Update a deed
 export const updateDeed = (updatedDeed: Deed): Deed => {
-  const deeds = getDeeds();
-  const updatedDeeds = deeds.map(deed => 
-    deed.id === updatedDeed.id ? updatedDeed : deed
-  );
-  
-  saveDeeds(updatedDeeds);
+  updateDeeds([updatedDeed]);
   return updatedDeed;
 };
 
@@ -80,10 +81,18 @@ export const deleteDeed = (id: string): void => {
   saveDeeds(deeds.filter(deed => deed.id !== id));
 };
 
-// Put back a deed that was just deleted
-export const restoreDeed = (deed: Deed): void => {
-  saveDeeds([...getDeeds(), deed]);
+// Delete several deeds at once
+export const deleteDeeds = (deleted: Deed[]): void => {
+  const ids = new Set(deleted.map(deed => deed.id));
+  saveDeeds(getDeeds().filter(deed => !ids.has(deed.id)));
 };
+
+// Put back deeds that were just deleted
+export const restoreDeeds = (deeds: Deed[]): void => {
+  saveDeeds([...getDeeds(), ...deeds]);
+};
+
+export const restoreDeed = (deed: Deed): void => restoreDeeds([deed]);
 
 // Format date to display 
 export const formatDate = (date: Date): string => {
