@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { format } from 'date-fns';
 import { CalendarPlus, Check, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
@@ -11,10 +11,12 @@ import { deedFromOpportunity, isAdded, type NearbyOpportunity, type Opportunity 
 /** One opportunity, with a button to plan it here and one to open the page where people sign up. */
 const OpportunityCard: React.FC<{ opportunity: Opportunity | NearbyOpportunity }> = ({ opportunity: o }) => {
   const { addDeed } = useDeedForm();
-  const added = isAdded(o, useDeeds());
+  const [picked, setPicked] = useState('');
+  const day = o.dates.includes(picked) ? picked : o.dates[0];
+  const added = isAdded(o, useDeeds(), day);
 
   const add = () => {
-    const deed = deedFromOpportunity(o);
+    const deed = deedFromOpportunity(o, day);
     if (!o.dates.length) {
       addDeed(deed, 'Pick a day for this, then save.');
       return;
@@ -31,20 +33,26 @@ const OpportunityCard: React.FC<{ opportunity: Opportunity | NearbyOpportunity }
     }
   };
 
-  const when = o.dates.length
-    ? [format(fromDateInput(o.dates[0]), 'EEEE, MMMM d'), o.time].filter(Boolean).join(', ')
-    : '';
-  const more = o.dates.length - 1;
+  const dayName = (value: string) => format(fromDateInput(value), 'EEEE, MMMM d');
 
   return (
     <li className="flex flex-col rounded-lg border p-4">
       <h4 className="break-words font-medium leading-snug">{o.title}</h4>
       <p className="mt-1 text-sm text-muted-foreground">{o.organization}</p>
-      {when && (
-        <p className="mt-1 text-sm">
-          {when}
-          {more > 0 && <span className="text-muted-foreground"> and {more} more {more === 1 ? 'day' : 'days'}</span>}
-        </p>
+      {o.dates.length > 1 ? (
+        <>
+          <select
+            value={day}
+            onChange={(e) => setPicked(e.target.value)}
+            aria-label={`Day for ${o.title}`}
+            className="mt-2 h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {o.dates.map((d) => <option key={d} value={d}>{dayName(d)}</option>)}
+          </select>
+          {o.time && <p className="mt-2 text-sm">{o.time}</p>}
+        </>
+      ) : (
+        day && <p className="mt-1 text-sm">{[dayName(day), o.time].filter(Boolean).join(', ')}</p>
       )}
       {'miles' in o && <p className="mt-1 text-sm text-muted-foreground">{o.miles < 1 ? 'Less than 1 mile' : `About ${o.miles} ${o.miles === 1 ? 'mile' : 'miles'}`} away</p>}
       {o.description && <p className="mt-2 line-clamp-3 break-words text-sm">{o.description}</p>}
