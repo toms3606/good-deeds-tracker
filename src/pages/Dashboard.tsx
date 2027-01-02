@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Lightbulb, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import PageLayout from '@/components/PageLayout';
+import { IdeasIcon } from '@/components/MenuIcons';
 import DeedCard from '@/components/DeedCard';
 import { Button } from '@/components/ui/button';
 import { useDeeds } from '@/hooks/use-deeds';
@@ -25,7 +26,7 @@ const Dashboard: React.FC = () => {
           <div className="mx-auto mt-5 flex max-w-xs flex-col gap-3">
             <Button size="lg" onClick={() => addDeed()}><Plus /> Add your first deed</Button>
             <Button size="lg" variant="outline" asChild>
-              <Link to="/ideas"><Lightbulb /> Get ideas</Link>
+              <Link to="/ideas"><IdeasIcon /> Get ideas</Link>
             </Button>
           </div>
         </div>
@@ -42,7 +43,7 @@ const Dashboard: React.FC = () => {
             <div className="rounded-xl border bg-card p-5 text-center">
               <p className="text-muted-foreground">Nothing planned right now.</p>
               <Button variant="outline" className="mt-3" asChild>
-                <Link to="/ideas"><Lightbulb /> Get ideas</Link>
+                <Link to="/ideas"><IdeasIcon /> Get ideas</Link>
               </Button>
             </div>
           ) : (

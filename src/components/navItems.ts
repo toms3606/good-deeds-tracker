@@ -1,8 +1,8 @@
-import { BarChart4, CalendarDays, HandHeart, Lightbulb } from 'lucide-react';
+import { DeedsIcon, IdeasIcon, ImpactIcon, ScheduleIcon } from '@/components/MenuIcons';
 
 export const NAV_ITEMS = [
-  { to: '/deeds', label: 'Deeds', icon: HandHeart },
-  { to: '/ideas', label: 'Ideas', icon: Lightbulb },
-  { to: '/schedule', label: 'Schedule', icon: CalendarDays },
-  { to: '/impact', label: 'Impact', icon: BarChart4 },
+  { to: '/deeds', label: 'Deeds', icon: DeedsIcon },
+  { to: '/ideas', label: 'Ideas', icon: IdeasIcon },
+  { to: '/schedule', label: 'Schedule', icon: ScheduleIcon },
+  { to: '/impact', label: 'Impact', icon: ImpactIcon },
 ];
