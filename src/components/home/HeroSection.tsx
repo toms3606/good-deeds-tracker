@@ -2,7 +2,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { HandHeart } from 'lucide-react';
+import Logo from '@/components/Logo';
 import { useAuth } from '@/contexts/AuthContext';
 
 const HeroSection: React.FC = () => {
@@ -13,7 +13,7 @@ const HeroSection: React.FC = () => {
       <div className="container px-4 md:px-6">
         <div className="flex flex-col items-center text-center space-y-4 animate-fade-in">
           <div className="inline-block p-2 bg-primary/10 rounded-full mb-4">
-            <HandHeart className="h-10 w-10 text-primary animate-pulse-gentle" />
+            <Logo className="h-10 w-10 text-primary animate-pulse-gentle" />
           </div>
           <h1 className="text-4xl md:text-6xl font-bold tracking-tighter">
             Your Kindness Matters

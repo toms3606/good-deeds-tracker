@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { HandHeart } from 'lucide-react';
+import Logo from '@/components/Logo';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 
@@ -44,7 +44,7 @@ const Login: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col items-center bg-background p-4 pt-8 sm:justify-center">
       <Link to="/" className="flex items-center gap-2 mb-6 group">
-        <HandHeart className="h-8 w-8 text-primary group-hover:animate-float transition-transform" />
+        <Logo className="h-8 w-8 text-primary group-hover:animate-float transition-transform" />
         <span className="font-medium text-2xl tracking-tight">Good Deeds</span>
       </Link>
       

@@ -1,7 +1,8 @@
 
 import React from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { HandHeart, LogOut } from 'lucide-react';
+import { LogOut } from 'lucide-react';
+import Logo from '@/components/Logo';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { 
@@ -40,7 +41,7 @@ const Navbar: React.FC = () => {
       <div className="container flex h-16 items-center px-4 md:px-8">
         <div className="flex-1">
           <Link to="/" className="flex items-center gap-2 group">
-            <HandHeart className="h-6 w-6 text-primary group-hover:animate-float transition-transform" />
+            <Logo className="h-6 w-6 text-primary group-hover:animate-float transition-transform" />
             <span className="whitespace-nowrap font-medium text-xl tracking-tight">Good Deeds</span>
           </Link>
         </div>
