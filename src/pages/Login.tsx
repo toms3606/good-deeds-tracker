@@ -32,7 +32,6 @@ const Login: React.FC = () => {
     try {
       setIsSubmitting(true);
       await login(email, password);
-      toast.success('Logged in successfully');
       navigate(from, { replace: true });
     } catch (error) {
       toast.error('Login failed. Please check your credentials.');
@@ -43,8 +42,8 @@ const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
-      <Link to="/" className="flex items-center gap-2 mb-8 group">
+    <div className="min-h-screen flex flex-col items-center bg-background p-4 pt-8 sm:justify-center">
+      <Link to="/" className="flex items-center gap-2 mb-6 group">
         <HandHeart className="h-8 w-8 text-primary group-hover:animate-float transition-transform" />
         <span className="font-medium text-2xl tracking-tight">Good Deeds</span>
       </Link>
@@ -61,6 +60,8 @@ const Login: React.FC = () => {
               <Label htmlFor="email">Email</Label>
               <Input 
                 id="email" 
+                autoComplete="email"
+                inputMode="email"
                 type="email" 
                 placeholder="your@email.com" 
                 value={email} 
@@ -70,14 +71,10 @@ const Login: React.FC = () => {
             </div>
             
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
-                <Link to="/forgot-password" className="text-sm text-primary hover:underline">
-                  Forgot password?
-                </Link>
-              </div>
+              <Label htmlFor="password">Password</Label>
               <Input 
                 id="password" 
+                autoComplete="current-password"
                 type="password" 
                 placeholder="••••••••" 
                 value={password} 
@@ -95,16 +92,9 @@ const Login: React.FC = () => {
         <CardFooter className="flex flex-col space-y-4">
           <div className="text-sm text-center text-muted-foreground">
             Don't have an account?{' '}
-            <Link to="/register" className="text-primary hover:underline">
+            <Link to="/register" state={location.state} className="inline-block py-2 font-medium text-primary underline">
               Sign up
             </Link>
-          </div>
-          
-          <div className="text-xs text-center text-muted-foreground">
-            By signing in, you agree to our 
-            <Link to="/terms" className="text-primary hover:underline mx-1">Terms of Service</Link>
-            and
-            <Link to="/privacy" className="text-primary hover:underline mx-1">Privacy Policy</Link>
           </div>
         </CardFooter>
       </Card>

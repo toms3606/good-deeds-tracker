@@ -108,6 +108,7 @@ export function LineChart({
               axisLine={false}
               tickMargin={10}
               width={yAxisWidth}
+              allowDecimals={false}
               tickFormatter={(value) => formatValue(value)}
             />
           )}

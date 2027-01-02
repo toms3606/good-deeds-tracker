@@ -1,5 +1,9 @@
 
-import { Deed, DeedStats } from '@/types/deed';
+import { format } from 'date-fns';
+import { Deed } from '@/types/deed';
+
+/** Fired on window whenever the saved deeds change in this tab. */
+export const DEEDS_CHANGED = 'deeds-changed';
 
 // Sample deed categories
 export const DEED_CATEGORIES = [
@@ -17,19 +21,33 @@ export const generateId = (): string => {
   return Date.now().toString(36) + Math.random().toString(36).substring(2, 9);
 };
 
+// A deed happens on a calendar day, so dates are kept as yyyy-MM-dd with no time or time zone.
+export const toDateInput = (date: Date): string => format(date, 'yyyy-MM-dd');
+
+export const fromDateInput = (value: string): Date => {
+  const [year, month, day] = value.split('-').map(Number);
+  return new Date(year, month - 1, day);
+};
+
+// Older deeds were saved as midnight UTC, which showed as the day before in the Americas.
+// Read the day that was picked, whichever way it was saved.
+const parseSavedDate = (value: string): Date =>
+  /^\d{4}-\d{2}-\d{2}(T00:00:00\.000Z)?$/.test(value) ? fromDateInput(value.slice(0, 10)) : new Date(value);
+
 // Get deeds from local storage
 export const getDeeds = (): Deed[] => {
   const storedDeeds = localStorage.getItem('deeds');
   if (!storedDeeds) return [];
-  return JSON.parse(storedDeeds).map((deed: any) => ({
+  return JSON.parse(storedDeeds).map((deed: Omit<Deed, 'date'> & { date: string }) => ({
     ...deed,
-    date: new Date(deed.date)
+    date: parseSavedDate(deed.date)
   }));
 };
 
 // Save deeds to local storage
 export const saveDeeds = (deeds: Deed[]): void => {
-  localStorage.setItem('deeds', JSON.stringify(deeds));
+  localStorage.setItem('deeds', JSON.stringify(deeds.map(deed => ({ ...deed, date: toDateInput(deed.date) }))));
+  window.dispatchEvent(new Event(DEEDS_CHANGED));
 };
 
 // Add a new deed
@@ -62,42 +80,9 @@ export const deleteDeed = (id: string): void => {
   saveDeeds(deeds.filter(deed => deed.id !== id));
 };
 
-// Get deed stats
-export const getDeedStats = (): DeedStats => {
-  const deeds = getDeeds();
-  
-  // Initialize stats
-  const stats: DeedStats = {
-    total: deeds.length,
-    byCategory: {},
-    byMonth: {},
-    byImpact: {
-      small: 0,
-      medium: 0,
-      large: 0
-    }
-  };
-  
-  // Calculate stats
-  deeds.forEach(deed => {
-    // By category
-    if (!stats.byCategory[deed.category]) {
-      stats.byCategory[deed.category] = 0;
-    }
-    stats.byCategory[deed.category]++;
-    
-    // By month
-    const monthYear = `${deed.date.getMonth() + 1}/${deed.date.getFullYear()}`;
-    if (!stats.byMonth[monthYear]) {
-      stats.byMonth[monthYear] = 0;
-    }
-    stats.byMonth[monthYear]++;
-    
-    // By impact
-    stats.byImpact[deed.impact]++;
-  });
-  
-  return stats;
+// Put back a deed that was just deleted
+export const restoreDeed = (deed: Deed): void => {
+  saveDeeds([...getDeeds(), deed]);
 };
 
 // Format date to display 
@@ -107,14 +92,4 @@ export const formatDate = (date: Date): string => {
     day: 'numeric', 
     year: 'numeric' 
   }).format(date);
-};
-
-// Get deeds for a specific date
-export const getDeedsForDate = (date: Date): Deed[] => {
-  const deeds = getDeeds();
-  return deeds.filter(deed => 
-    deed.date.getDate() === date.getDate() &&
-    deed.date.getMonth() === date.getMonth() &&
-    deed.date.getFullYear() === date.getFullYear()
-  );
 };

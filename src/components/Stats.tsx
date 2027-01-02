@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
-import { getDeedStats, getDeeds } from '@/utils/deedUtils';
+import { useDeeds } from '@/hooks/use-deeds';
+import DeedCard from '@/components/DeedCard';
 import { DeedStats, Deed } from '@/types/deed';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LineChart } from '@/components/ui/line-chart';
@@ -13,15 +14,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { 
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious
-} from '@/components/ui/pagination';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 const Stats: React.FC = () => {
@@ -32,7 +24,7 @@ const Stats: React.FC = () => {
     byImpact: { small: 0, medium: 0, large: 0 }
   });
   
-  const [deeds, setDeeds] = useState<Deed[]>([]);
+  const deeds = useDeeds();
   const [filteredDeeds, setFilteredDeeds] = useState<Deed[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -54,13 +46,10 @@ const Stats: React.FC = () => {
   const [selectedRange, setSelectedRange] = useState<string>("6months");
   
   useEffect(() => {
-    const allDeeds = getDeeds();
-    setDeeds(allDeeds);
-    
     // Filter stats based on status
-    let filteredDeedsForStats = allDeeds;
+    let filteredDeedsForStats = deeds;
     if (statusFilter !== 'all') {
-      filteredDeedsForStats = allDeeds.filter(deed => 
+      filteredDeedsForStats = deeds.filter(deed => 
         statusFilter === 'completed' ? deed.completed : !deed.completed
       );
     }
@@ -68,7 +57,7 @@ const Stats: React.FC = () => {
     // Calculate stats using filtered deeds
     const filteredStats = calculateStats(filteredDeedsForStats);
     setStats(filteredStats);
-  }, [statusFilter]);
+  }, [statusFilter, deeds]);
   
   // Calculate stats based on filtered deeds
   const calculateStats = (deedsToCalculate: Deed[]): DeedStats => {
@@ -106,7 +95,8 @@ const Stats: React.FC = () => {
     let filtered = deeds.filter(deed => 
       deed.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       deed.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      deed.impact.toLowerCase().includes(searchQuery.toLowerCase())
+      deed.impact.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      deed.recipient.toLowerCase().includes(searchQuery.toLowerCase())
     );
     
     // Apply status filter
@@ -117,8 +107,10 @@ const Stats: React.FC = () => {
     }
     
     setFilteredDeeds(filtered);
-    setCurrentPage(1);
   }, [searchQuery, deeds, statusFilter]);
+  
+  // A new search or filter starts at the first page; changing a deed keeps your place
+  useEffect(() => setCurrentPage(1), [searchQuery, statusFilter]);
   
   // Handle preset range selection
   const handleRangeSelection = (range: string) => {
@@ -194,12 +186,12 @@ const Stats: React.FC = () => {
   
   const StatCard = ({ title, value, icon, className }: { title: string; value: number; icon: React.ReactNode; className?: string }) => (
     <Card className={`glass-card animate-scale-in ${className}`}>
-      <CardContent className="flex justify-between items-center p-6">
+      <CardContent className="flex justify-between items-center gap-2 p-4 md:p-6">
         <div>
           <p className="text-sm font-medium text-muted-foreground">{title}</p>
           <h2 className="text-3xl font-bold">{value}</h2>
         </div>
-        <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+        <div className="hidden h-12 w-12 shrink-0 rounded-full bg-primary/10 md:flex items-center justify-center text-primary">
           {icon}
         </div>
       </CardContent>
@@ -208,10 +200,10 @@ const Stats: React.FC = () => {
   
   // Calculate pagination
   const totalPages = Math.ceil(filteredDeeds.length / itemsPerPage);
-  const currentDeeds = filteredDeeds.slice(
-    (currentPage - 1) * itemsPerPage, 
-    currentPage * itemsPerPage
-  );
+  const page = Math.min(currentPage, Math.max(1, totalPages)); // deleting a deed can remove the last page
+  const currentDeeds = filteredDeeds.slice((page - 1) * itemsPerPage, page * itemsPerPage);
+  
+  const emptyMessage = deeds.length === 0 ? "No good deeds yet." : "No deeds match.";
   
   const getImpactBadgeClass = (impact: string) => {
     switch (impact) {
@@ -229,29 +221,29 @@ const Stats: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Line Chart at the top with Date Range Selector and Status Filter */}
-      <Card className="glass-card mb-8 animate-fade-in">
-        <CardHeader className="flex flex-col space-y-4">
-          <CardTitle>Good Deeds Activity</CardTitle>
+      <Card className="glass-card animate-fade-in">
+        <CardHeader className="flex flex-col space-y-4 p-4 md:p-6">
+          <CardTitle className="text-lg md:text-2xl">Deeds over time</CardTitle>
           
           {/* Status filter */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <ToggleGroup 
               type="single" 
               value={statusFilter} 
               onValueChange={(value) => value && setStatusFilter(value as 'all' | 'completed' | 'pending')}
-              className="flex"
+              className="grid grid-cols-3 rounded-lg bg-muted p-1"
             >
-              <ToggleGroupItem value="all" aria-label="Show all deeds">All</ToggleGroupItem>
-              <ToggleGroupItem value="completed" aria-label="Show completed deeds">Completed</ToggleGroupItem>
-              <ToggleGroupItem value="pending" aria-label="Show pending deeds">Pending</ToggleGroupItem>
+              <ToggleGroupItem value="all" className="h-11 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground md:h-9">All</ToggleGroupItem>
+              <ToggleGroupItem value="completed" className="h-11 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground md:h-9">Done</ToggleGroupItem>
+              <ToggleGroupItem value="pending" className="h-11 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground md:h-9">Planned</ToggleGroupItem>
             </ToggleGroup>
             
-            <div className="ml-auto">
+            <div className="sm:ml-auto">
               <Select
                 value={selectedRange}
                 onValueChange={handleRangeSelection}
               >
-                <SelectTrigger className="w-[150px]">
+                <SelectTrigger className="h-11 w-full sm:w-[150px] md:h-10" aria-label="Time period">
                   <SelectValue placeholder="Select range" />
                 </SelectTrigger>
                 <SelectContent>
@@ -267,7 +259,7 @@ const Stats: React.FC = () => {
               {selectedRange === "custom" && (
                 <Popover>
                   <PopoverTrigger asChild>
-                    <Button variant="outline" className="flex items-center gap-2 mt-2 sm:mt-0 sm:ml-2">
+                    <Button variant="outline" className="mt-2 flex w-full items-center gap-2">
                       <CalendarRange className="h-4 w-4" />
                       <span>
                         {format(dateRange.from, "MMM d, yyyy")} - {format(dateRange.to, "MMM d, yyyy")}
@@ -295,7 +287,7 @@ const Stats: React.FC = () => {
             </div>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
           <LineChart
             data={timeSeriesData}
             index="date"
@@ -306,15 +298,15 @@ const Stats: React.FC = () => {
             showYAxis
             showLegend={false}
             showAnimation
-            valueFormatter={(value) => `${value} deeds`}
-            className="aspect-[3/1]"
+            valueFormatter={(value) => String(value)}
+            className="aspect-[16/10] w-full md:aspect-[3/1]"
           />
         </CardContent>
       </Card>
       
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-4">
         <StatCard
-          title="Total Good Deeds"
+          title="Good deeds"
           value={stats.total}
           icon={<HandHeart className="h-6 w-6" />}
         />
@@ -326,7 +318,7 @@ const Stats: React.FC = () => {
         />
         
         <StatCard
-          title="Monthly Average"
+          title="Average per month"
           value={Object.keys(stats.byMonth).length > 0 
             ? Math.round(stats.total / Object.keys(stats.byMonth).length) 
             : 0}
@@ -334,7 +326,7 @@ const Stats: React.FC = () => {
         />
         
         <StatCard
-          title="Large Impact Deeds"
+          title="Large impact"
           value={stats.byImpact.large}
           icon={<Award className="h-6 w-6" />}
         />
@@ -342,20 +334,28 @@ const Stats: React.FC = () => {
       
       {/* Deeds Table */}
       <Card className="glass-card animate-fade-in">
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Good Deeds List</CardTitle>
-          <div className="relative w-64">
-            <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+        <CardHeader className="flex flex-col gap-3 space-y-0 p-4 md:flex-row md:items-center md:justify-between md:p-6">
+          <CardTitle className="text-lg md:text-2xl">All your deeds</CardTitle>
+          <div className="relative md:w-64">
+            <Search className="absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search deeds..."
-              className="pl-8"
+              placeholder="Search deeds"
+              aria-label="Search deeds"
+              type="search"
+              className="pl-9"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
         </CardHeader>
-        <CardContent>
-          <div className="rounded-md border">
+        <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
+          {/* Cards on phones, where a four-column table doesn't fit */}
+          <div className="space-y-3 md:hidden">
+            {currentDeeds.length === 0
+              ? <p className="py-4 text-center text-muted-foreground">{emptyMessage}</p>
+              : currentDeeds.map((deed) => <DeedCard key={deed.id} deed={deed} />)}
+          </div>
+          <div className="hidden rounded-md border md:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -369,7 +369,7 @@ const Stats: React.FC = () => {
                 {currentDeeds.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={4} className="text-center py-6 text-muted-foreground">
-                      {deeds.length === 0 ? "No good deeds recorded yet." : "No deeds match your search."}
+                      {emptyMessage}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -377,7 +377,7 @@ const Stats: React.FC = () => {
                     <TableRow key={deed.id}>
                       <TableCell className="font-medium">{deed.title}</TableCell>
                       <TableCell>
-                        <Badge variant="outline">{deed.category}</Badge>
+                        {deed.category && <Badge variant="outline">{deed.category}</Badge>}
                       </TableCell>
                       <TableCell>
                         <Badge className={getImpactBadgeClass(deed.impact)}>
@@ -385,8 +385,8 @@ const Stats: React.FC = () => {
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={deed.completed ? "default" : "secondary"}>
-                          {deed.completed ? "Completed" : "Pending"}
+                        <Badge variant={deed.completed ? "default" : "outline"}>
+                          {deed.completed ? "Done" : "Planned"}
                         </Badge>
                       </TableCell>
                     </TableRow>
@@ -398,34 +398,11 @@ const Stats: React.FC = () => {
           
           {/* Pagination */}
           {totalPages > 1 && (
-            <Pagination className="mt-4">
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious 
-                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                    className={currentPage === 1 ? "pointer-events-none opacity-50" : ""}
-                  />
-                </PaginationItem>
-                
-                {Array.from({ length: totalPages }).map((_, index) => (
-                  <PaginationItem key={index}>
-                    <PaginationLink 
-                      isActive={currentPage === index + 1}
-                      onClick={() => setCurrentPage(index + 1)}
-                    >
-                      {index + 1}
-                    </PaginationLink>
-                  </PaginationItem>
-                ))}
-                
-                <PaginationItem>
-                  <PaginationNext 
-                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                    className={currentPage === totalPages ? "pointer-events-none opacity-50" : ""}
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
+            <nav aria-label="Pages of deeds" className="mt-4 flex items-center justify-between gap-2">
+              <Button variant="outline" disabled={page === 1} onClick={() => setCurrentPage(page - 1)}>Previous</Button>
+              <span className="text-sm text-muted-foreground">Page {page} of {totalPages}</span>
+              <Button variant="outline" disabled={page === totalPages} onClick={() => setCurrentPage(page + 1)}>Next</Button>
+            </nav>
           )}
         </CardContent>
       </Card>

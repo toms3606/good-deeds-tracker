@@ -21,8 +21,8 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   }
 
   if (!user) {
-    // Redirect to login if not authenticated
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    // Most people without an account here are new, and the page links to sign-in for the rest
+    return <Navigate to="/register" state={{ from: location.pathname }} replace />;
   }
 
   return <>{children}</>;

@@ -1,7 +1,7 @@
 
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { HandHeart, LogOut, User } from 'lucide-react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { HandHeart, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { 
@@ -12,6 +12,8 @@ import {
   DropdownMenuSeparator, 
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
+import MobileTabBar from '@/components/MobileTabBar';
+import { NAV_ITEMS } from '@/components/navItems';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
 const Navbar: React.FC = () => {
@@ -33,35 +35,35 @@ const Navbar: React.FC = () => {
   };
   
   return (
+    <>
     <header className="fixed top-0 left-0 right-0 z-40 bg-background/80 backdrop-blur-lg border-b border-border/40">
-      <div className="container flex h-16 items-center">
+      <div className="container flex h-16 items-center px-4 md:px-8">
         <div className="flex-1">
           <Link to="/" className="flex items-center gap-2 group">
             <HandHeart className="h-6 w-6 text-primary group-hover:animate-float transition-transform" />
-            <span className="font-medium text-xl tracking-tight">Good Deeds</span>
+            <span className="whitespace-nowrap font-medium text-xl tracking-tight">Good Deeds</span>
           </Link>
         </div>
         
-        <nav className="hidden md:flex items-center gap-6 justify-center flex-1">
-          <Link to="/ideas" className="text-foreground/80 hover:text-foreground transition-colors">
-            Ideas
-          </Link>
-          <Link to="/deeds" className="text-foreground/80 hover:text-foreground transition-colors">
-            Deeds
-          </Link>
-          <Link to="/schedule" className="text-foreground/80 hover:text-foreground transition-colors">
-            Schedule
-          </Link>
-          <Link to="/impact" className="text-foreground/80 hover:text-foreground transition-colors">
-            Impact
-          </Link>
+        <nav aria-label="Main" className="hidden md:flex items-center gap-6 justify-center flex-1">
+          {NAV_ITEMS.map(({ to, label }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) =>
+                isActive ? 'font-semibold text-primary' : 'text-foreground/80 hover:text-foreground transition-colors'
+              }
+            >
+              {label}
+            </NavLink>
+          ))}
         </nav>
         
-        <div className="flex items-center gap-4 flex-1 justify-end">
+        <div className="flex items-center gap-1 sm:gap-4 flex-1 justify-end">
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative rounded-full h-8 w-8 p-0">
+                <Button variant="ghost" className="relative rounded-full h-11 w-11 p-0" aria-label="Your account">
                   <Avatar>
                     <AvatarFallback>{user.name ? getInitials(user.name) : 'U'}</AvatarFallback>
                   </Avatar>
@@ -73,13 +75,7 @@ const Navbar: React.FC = () => {
                   {user.email}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link to="/profile" className="cursor-pointer">
-                    <User className="mr-2 h-4 w-4" />
-                    <span>Profile</span>
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-destructive focus:text-destructive">
+                <DropdownMenuItem onClick={handleLogout} className="min-h-11 cursor-pointer text-destructive focus:text-destructive">
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>Log out</span>
                 </DropdownMenuItem>
@@ -87,10 +83,10 @@ const Navbar: React.FC = () => {
             </DropdownMenu>
           ) : (
             <>
-              <Button asChild variant="ghost" size="sm">
+              <Button asChild variant="ghost" className="px-3">
                 <Link to="/login">Sign In</Link>
               </Button>
-              <Button asChild className="animate-fade-in rounded-full shadow-sm" size="sm">
+              <Button asChild className="hidden rounded-full shadow-sm min-[360px]:inline-flex">
                 <Link to="/register">Get Started</Link>
               </Button>
             </>
@@ -98,6 +94,8 @@ const Navbar: React.FC = () => {
         </div>
       </div>
     </header>
+    {user && <MobileTabBar />}
+    </>
   );
 };
 
