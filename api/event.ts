@@ -9,6 +9,7 @@ import { createBrotliDecompress, createGunzip } from 'node:zlib';
 
 interface EventDetails {
   title: string;
+  description: string;
   /** As the page gives it: a date, or a date and time. */
   start: string;
   end: string;
@@ -114,6 +115,13 @@ const clean = (value: unknown, max = 200): string =>
     .trim()
     .slice(0, max);
 
+/** Plain text from a description, which may hold HTML. Tags can be written as entities, so they go after decoding too. */
+const summary = (value: unknown): string => {
+  const noTags = (text: string) => text.replace(/<[^>]*>/g, ' ');
+  const text = clean(noTags(clean(noTags(typeof value === 'string' ? value : ''), 5000)), 5000);
+  return text.length > 500 ? `${text.slice(0, 500).replace(/\s+\S*$/, '')}…` : text;
+};
+
 type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null;
 
@@ -137,7 +145,10 @@ const placeOf = (location: unknown): string => {
   const parts = isObject(address)
     ? [address.streetAddress, address.addressLocality, address.addressRegion, address.postalCode]
     : [address];
-  return [...new Set([place.name, ...parts].map((p) => clean(p)).filter(Boolean))].join(', ').slice(0, 300);
+  const [name, first, ...rest] = [place.name, ...parts].map((p) => clean(p));
+  // Some sites repeat the town and state inside the street address.
+  const added = rest.filter((p) => !first.includes(`, ${p}`) && !first.endsWith(` ${p}`));
+  return [...new Set([name, first, ...added].filter(Boolean))].join(', ').slice(0, 300);
 };
 
 const dateOf = (value: unknown): string =>
@@ -154,23 +165,30 @@ const metaTags = (html: string): Record<string, string> => {
 };
 
 export const readDetails = (html: string): EventDetails => {
+  const meta = metaTags(html);
+  const metaDescription = meta['og:description'] || meta.description;
   for (const [, json] of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
     try {
       const event = findEvent(JSON.parse(json));
       if (event && clean(event.name)) {
-        return { title: clean(event.name), start: dateOf(event.startDate), end: dateOf(event.endDate), place: placeOf(event.location) };
+        return {
+          title: clean(event.name),
+          description: summary(event.description || metaDescription),
+          start: dateOf(event.startDate),
+          end: dateOf(event.endDate),
+          place: placeOf(event.location),
+        };
       }
     } catch {
       // Some pages have broken structured data. The title below still works.
     }
   }
-  const meta = metaTags(html);
   let title = clean(meta['og:title'] || /<title[^>]*>([^<]*)/i.exec(html)?.[1]);
   const site = clean(meta['og:site_name']);
   for (const mark of [' - ', ' | ', ' – ']) {
     if (site && title.endsWith(mark + site)) title = title.slice(0, -(mark + site).length);
   }
-  return { title, start: '', end: '', place: '' };
+  return { title, description: summary(metaDescription), start: '', end: '', place: '' };
 };
 
 export async function GET(req: Request): Promise<Response> {

@@ -36,6 +36,7 @@ const DeedForm: React.FC<DeedFormProps> = ({ values, editing, onClose }) => {
     defaultValues: {
       title: values.title ?? '',
       description: values.description ?? '',
+      notes: values.notes ?? '',
       date: toDateInput(values.date ?? new Date()),
       recipient: values.recipient ?? '',
       category: values.category ?? '',
@@ -46,7 +47,7 @@ const DeedForm: React.FC<DeedFormProps> = ({ values, editing, onClose }) => {
 
   const completed = watch('completed');
   const category = watch('category');
-  const notes = watch('description');
+  const notes = watch('notes');
   const link = /https?:/.test(notes) ? findLink(notes) : null;
   // Keep a category that is no longer on the list, so editing an old deed doesn't lose it.
   const categories = category && !DEED_CATEGORIES.includes(category) ? [...DEED_CATEGORIES, category] : DEED_CATEGORIES;
@@ -91,6 +92,11 @@ const DeedForm: React.FC<DeedFormProps> = ({ values, editing, onClose }) => {
           {errors.title && <p id="title-error" className="text-sm text-destructive">{errors.title.message}</p>}
         </div>
 
+        <div className="space-y-2">
+          <Label htmlFor="description">Description <Optional /></Label>
+          <Textarea id="description" rows={3} placeholder="What is it about?" {...register('description')} />
+        </div>
+
         <ChoiceGroup
           label="Is it done?"
           options={STATUS_OPTIONS}
@@ -133,8 +139,8 @@ const DeedForm: React.FC<DeedFormProps> = ({ values, editing, onClose }) => {
         />
 
         <div className="space-y-2">
-          <Label htmlFor="description">Notes <Optional /></Label>
-          <Textarea id="description" rows={3} {...register('description')} />
+          <Label htmlFor="notes">Notes <Optional /></Label>
+          <Textarea id="notes" rows={3} {...register('notes')} />
           {link && (
             <a
               href={link}

@@ -4,6 +4,7 @@ import { fromDateInput, toDateInput } from '@/utils/deedUtils';
 
 export interface EventDetails {
   title: string;
+  description: string;
   start: string;
   end: string;
   place: string;
@@ -39,7 +40,7 @@ const guessCategory = (title: string): string => {
 export const deedFromEvent = (link: string, event: EventDetails | null): { values: Partial<Omit<Deed, 'id'>>; note: string } => {
   if (!event) {
     return {
-      values: { category: 'Community', description: link },
+      values: { category: 'Community', notes: link },
       note: "We couldn't read that page, so please type the name and date. Its link is saved in the notes.",
     };
   }
@@ -51,7 +52,8 @@ export const deedFromEvent = (link: string, event: EventDetails | null): { value
   const values = {
     title: event.title,
     category: guessCategory(event.title),
-    description: [time, event.place, link].filter(Boolean).join('\n'),
+    description: event.description,
+    notes: [time, event.place, link].filter(Boolean).join('\n'),
     ...(start && !isPast && { date: start.date }),
   };
   if (!start) return { values, note: "That page didn't give a date we could read, so please pick one." };
