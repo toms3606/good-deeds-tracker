@@ -79,31 +79,38 @@ const milesBetween = (aLat: number, aLon: number, bLat: number, bLon: number): n
   return 3959 * 2 * Math.asin(Math.sqrt(h));
 };
 
+/** Whether today's event has finished, going by the end of a time such as "9:00 AM to 12:00 PM". */
+const isOver = (time: string, now: Date): boolean => {
+  const end = / to (\d{1,2}):(\d{2}) (AM|PM)$/.exec(time);
+  if (!end) return false;
+  return now.getHours() * 60 + now.getMinutes() >= ((Number(end[1]) % 12) + (end[3] === 'PM' ? 12 : 0)) * 60 + Number(end[2]);
+};
+
 /** Those within driving distance of a town, soonest first, without days that have passed. */
 export const nearby = (all: Opportunity[], town: Town, now = new Date()): NearbyOpportunity[] => {
   const today = toDateInput(now);
   return all
     .map((o) => ({
       ...o,
-      dates: o.dates.filter((d) => d >= today),
+      dates: o.dates.filter((d) => d > today || (d === today && !isOver(o.time, now))),
       miles: Math.round(milesBetween(town.latitude, town.longitude, o.latitude ?? NaN, o.longitude ?? NaN)),
     }))
     .filter((o) => o.dates.length && o.miles <= MAX_MILES)
     .sort((a, b) => a.dates[0].localeCompare(b.dates[0]) || a.miles - b.miles);
 };
 
-/** A planned deed for an opportunity on its next day, or today when it can be done on any day. */
-export const deedFromOpportunity = (o: Opportunity): Omit<Deed, 'id'> => ({
+/** A planned deed for an opportunity on one of its days, or today when it can be done on any day. */
+export const deedFromOpportunity = (o: Opportunity, day?: string): Omit<Deed, 'id'> => ({
   title: o.title,
   description: o.description,
   notes: [o.time, o.place, o.url].filter(Boolean).join('\n'),
-  date: o.dates.length ? fromDateInput(o.dates[0]) : new Date(),
+  date: day ? fromDateInput(day) : new Date(),
   recipient: o.organization,
   category: o.category ?? 'Environment',
   impact: 'small',
   completed: false,
 });
 
-/** Whether a saved deed came from this opportunity. */
-export const isAdded = (o: Opportunity, deeds: Deed[]): boolean =>
-  deeds.some((d) => d.title === o.title && !d.completed && (d.notes ?? '').split('\n').includes(o.url) && (!o.dates.length || o.dates.includes(toDateInput(d.date))));
+/** Whether a planned deed came from this opportunity, on that day if it has days. */
+export const isAdded = (o: Opportunity, deeds: Deed[], day?: string): boolean =>
+  deeds.some((d) => d.title === o.title && !d.completed && (d.notes ?? '').split('\n').includes(o.url) && (!day || day === toDateInput(d.date)));

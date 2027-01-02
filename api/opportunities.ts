@@ -26,6 +26,11 @@ const DAYS_AHEAD = 90;
 type Json = Record<string, unknown>;
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
+/** Parks also label some things to attend as volunteer events. Their titles give them away, unless they also name the help. */
+const TO_ATTEND = /\b(open house|workshop|demonstrations?|demos?|tours?|talk|concert|dance|garrison life)\b/i;
+const TO_HELP = /\b(volunteers?|volunteering|workday|service|stewardship|clean-?\s?ups?|litter|restoration|count|trail maintenance)\b/i;
+export const isHelping = (title: string): boolean => !TO_ATTEND.test(title) || TO_HELP.test(title);
+
 const plain = (value: unknown, max: number): string => {
   const words = text(value)
     .replace(/<[^>]*>/g, ' ')
@@ -78,7 +83,7 @@ export const toOpportunity = (event: Json, parks: Map<string, Json>, today: stri
     organization: park || 'National Park Service',
     description: plain(event.description, 400),
     dates,
-    time: event.isallday === 'true' ? '' : [text(times?.timestart), text(times?.timeend)].filter(Boolean).join(' to '),
+    time: event.isallday === 'true' ? '' : [times?.timestart, times?.timeend].map((t) => text(t).replace(/^0/, '')).filter(Boolean).join(' to '),
     place: [...new Set([plain(event.location, 150), park].filter(Boolean))].join(', '),
     latitude,
     longitude,
@@ -97,7 +102,7 @@ export const loadOpportunities = async (key: string, now = new Date()): Promise<
     events.push(...data);
     if (data.length < PAGE_SIZE || events.length >= total) break;
   }
-  const volunteer = events.filter((e) => Array.isArray(e.types) && e.types.includes('Volunteer Event'));
+  const volunteer = events.filter((e) => Array.isArray(e.types) && e.types.includes('Volunteer Event') && isHelping(plain(e.title, 150)));
   const noPosition = [...new Set(volunteer.filter((e) => !Number(e.latitude)).map((e) => text(e.sitecode).toLowerCase()))].filter(Boolean);
   const parks = noPosition.length ? (await ask('parks', { parkCode: noPosition.join(','), limit: '100' }, key)).data : [];
   const byCode = new Map(parks.map((p) => [text(p.parkCode).toLowerCase(), p]));
