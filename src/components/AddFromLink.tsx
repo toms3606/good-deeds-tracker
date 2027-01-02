@@ -32,7 +32,7 @@ const AddFromLink: React.FC = () => {
       onSubmit={(e) => { e.preventDefault(); add(text); }}
     >
       <Label htmlFor="event-link" className="text-base">Found an event? Paste its link</Label>
-      <p id="event-link-help" className="mt-1 text-sm text-muted-foreground">We'll fill in the details for you.</p>
+      <p id="event-link-help" className="mt-1 text-sm text-muted-foreground">We'll fill in what we can.</p>
       <div className="mt-2 flex gap-2 sm:max-w-lg">
         <Input
           id="event-link"

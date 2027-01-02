@@ -16,6 +16,8 @@ export const saveZip = (zip: string): void => localStorage.setItem(ZIP_KEY, zip)
 export interface Town {
   name: string;
   state: string;
+  latitude: number;
+  longitude: number;
 }
 
 /** The town for a zip code, or null if it can't be found quickly. Some event sites only search by town. */
@@ -23,7 +25,9 @@ export const findTown = async (zip: string): Promise<Town | null> => {
   try {
     const response = await fetch(`https://api.zippopotam.us/us/${zip}`, { signal: AbortSignal.timeout(3000) });
     const place = response.ok && (await response.json()).places?.[0];
-    return place ? { name: place['place name'], state: place['state abbreviation'] } : null;
+    return place
+      ? { name: place['place name'], state: place['state abbreviation'], latitude: Number(place.latitude), longitude: Number(place.longitude) }
+      : null;
   } catch {
     return null;
   }

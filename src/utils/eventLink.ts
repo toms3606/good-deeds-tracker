@@ -36,12 +36,20 @@ const guessCategory = (title: string): string => {
   return 'Community';
 };
 
+/** A name from the address itself, such as /e/beach-cleanup-tickets-123, for pages that can't be read. */
+export const titleFromLink = (link: string): string => {
+  const part = new URL(link).pathname.split('/').filter((p) => (p.match(/-/g) ?? []).length >= 2 && !/^[\da-f-]{36}$/i.test(p)).pop() ?? '';
+  const words = part.replace(/-tickets-\d+$/, '').replace(/-\d{5,}$/, '').split('-').filter((w) => /^[\w']+$/.test(w)).join(' ');
+  return words && words[0].toUpperCase() + words.slice(1, 150);
+};
+
 /** Turns what an event page says into a planned deed, with a note about what still needs filling in. */
 export const deedFromEvent = (link: string, event: EventDetails | null): { values: Partial<Omit<Deed, 'id'>>; note: string } => {
   if (!event) {
+    const title = titleFromLink(link);
     return {
-      values: { category: 'Community', notes: link },
-      note: "We couldn't read that page, so please type the name and date. Its link is saved in the notes.",
+      values: { title, category: guessCategory(title), notes: link },
+      note: `We can't read that page, so please ${title ? 'check the name and pick the date' : 'type the name and date'}. Its link is saved in the notes.`,
     };
   }
   const start = parse(event.start);
