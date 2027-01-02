@@ -234,7 +234,7 @@ const Stats: React.FC = () => {
               className="grid grid-cols-3 rounded-lg bg-muted p-1"
             >
               <ToggleGroupItem value="all" className="h-11 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground md:h-9">All</ToggleGroupItem>
-              <ToggleGroupItem value="completed" className="h-11 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground md:h-9">Done</ToggleGroupItem>
+              <ToggleGroupItem value="completed" className="h-11 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground md:h-9">Completed</ToggleGroupItem>
               <ToggleGroupItem value="pending" className="h-11 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground md:h-9">Planned</ToggleGroupItem>
             </ToggleGroup>
             
@@ -386,7 +386,7 @@ const Stats: React.FC = () => {
                       </TableCell>
                       <TableCell>
                         <Badge variant={deed.completed ? "default" : "outline"}>
-                          {deed.completed ? "Done" : "Planned"}
+                          {deed.completed ? "Completed" : "Planned"}
                         </Badge>
                       </TableCell>
                     </TableRow>
