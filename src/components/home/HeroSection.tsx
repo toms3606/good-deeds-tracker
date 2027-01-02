@@ -1,13 +1,9 @@
 
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import GetStartedButton from '@/components/GetStartedButton';
 import Logo from '@/components/Logo';
-import { useAuth } from '@/contexts/AuthContext';
 
 const HeroSection: React.FC = () => {
-  const { user } = useAuth();
-
   return (
     <section className="relative pt-24 pb-14 md:pt-40 md:pb-32 bg-gradient-to-b from-background to-primary/5 overflow-hidden">
       <div className="container px-4 md:px-6">
@@ -22,9 +18,7 @@ const HeroSection: React.FC = () => {
             Plan good deeds, mark them done, and see how they add up.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 mt-4 md:mt-8">
-            <Button asChild size="lg" className="animate-slide-up rounded-full px-8">
-              <Link to="/deeds">{user ? 'Go to your deeds' : 'Get Started'}</Link>
-            </Button>
+            <GetStartedButton size="lg" className="animate-slide-up rounded-full px-8" />
           </div>
         </div>
       </div>

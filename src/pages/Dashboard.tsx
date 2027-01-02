@@ -8,6 +8,12 @@ import { Button } from '@/components/ui/button';
 import { useDeeds } from '@/hooks/use-deeds';
 import { useDeedForm } from '@/contexts/DeedFormContext';
 
+const SavedNote = () => (
+  <p className="mt-8 text-center text-sm text-muted-foreground">
+    No account needed. Your deeds are saved in this browser, on this device only.
+  </p>
+);
+
 const Dashboard: React.FC = () => {
   const deeds = useDeeds();
   const { addDeed } = useDeedForm();
@@ -30,6 +36,7 @@ const Dashboard: React.FC = () => {
             </Button>
           </div>
         </div>
+        <SavedNote />
       </PageLayout>
     );
   }
@@ -58,6 +65,7 @@ const Dashboard: React.FC = () => {
           </section>
         )}
       </div>
+      <SavedNote />
     </PageLayout>
   );
 };

@@ -1,13 +1,9 @@
 
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { Star } from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
-import { Button } from '@/components/ui/button';
+import GetStartedButton from '@/components/GetStartedButton';
 
 const CTASection: React.FC = () => {
-  const { user } = useAuth();
-
   return (
     <section className="relative py-12 md:py-28 overflow-hidden bg-transparent">
       {/* Background image with improved visibility properties */}
@@ -35,9 +31,7 @@ const CTASection: React.FC = () => {
           <p className="text-muted-foreground max-w-[600px]">
             Make the world a better place, one good deed at a time.
           </p>
-          <Button asChild size="lg" className="mt-4 rounded-full px-8">
-            <Link to="/deeds">{user ? 'Go to your deeds' : 'Get Started'}</Link>
-          </Button>
+          <GetStartedButton size="lg" className="mt-4 rounded-full px-8" />
         </div>
       </div>
     </section>
