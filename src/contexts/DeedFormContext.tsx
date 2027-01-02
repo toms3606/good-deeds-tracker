@@ -7,8 +7,8 @@ import { Deed } from '@/types/deed';
 type NewDeedValues = Partial<Omit<Deed, 'id'>>;
 
 interface DeedFormContextType {
-  /** Open the form for a new deed, optionally with some fields filled in. */
-  addDeed: (values?: NewDeedValues) => void;
+  /** Open the form for a new deed, optionally with some fields filled in and a note shown at the top. */
+  addDeed: (values?: NewDeedValues, note?: string) => void;
   /** Open the form for a deed that is already saved. */
   editDeed: (deed: Deed) => void;
 }
@@ -28,11 +28,13 @@ export const DeedFormProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [open, setOpen] = useState(false);
   const [values, setValues] = useState<NewDeedValues>({});
   const [editing, setEditing] = useState<Deed | null>(null);
+  const [note, setNote] = useState('');
 
-  const addDeed = useCallback((newValues: NewDeedValues = {}) => {
+  const addDeed = useCallback((newValues: NewDeedValues = {}, newNote = '') => {
     toast.dismiss(); // a message left on screen would cover the top of the form
     setEditing(null);
     setValues(newValues);
+    setNote(newNote);
     setOpen(true);
   }, []);
 
@@ -40,6 +42,7 @@ export const DeedFormProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     toast.dismiss();
     setEditing(deed);
     setValues(deed);
+    setNote('');
     setOpen(true);
   }, []);
 
@@ -62,8 +65,8 @@ export const DeedFormProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         >
           <DialogHeader className="px-5 pb-1 pt-5 text-left">
             <DialogTitle className="text-xl">{editing ? 'Edit deed' : 'Add a good deed'}</DialogTitle>
-            <DialogDescription className="sr-only">
-              Only the first question is required.
+            <DialogDescription className={note ? undefined : 'sr-only'}>
+              {note || 'Only the first question is required.'}
             </DialogDescription>
           </DialogHeader>
           <DeedForm values={values} editing={editing} onClose={() => setOpen(false)} />

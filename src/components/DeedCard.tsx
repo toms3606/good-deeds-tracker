@@ -17,6 +17,9 @@ const DeedCard: React.FC<{ deed: Deed }> = ({ deed }) => {
     });
   };
 
+  // Links can't be tapped here, so they show only when the deed is opened.
+  const notes = (deed.notes ?? '').split('\n').filter((line) => line.trim() && !/^https?:\S+$/.test(line.trim())).join(' · ');
+
   const details = [
     formatDate(deed.date),
     deed.recipient && `For ${deed.recipient}`,
@@ -53,6 +56,7 @@ const DeedCard: React.FC<{ deed: Deed }> = ({ deed }) => {
           {deed.description && (
             <span className="mt-1 line-clamp-2 block break-words text-sm text-muted-foreground">{deed.description}</span>
           )}
+          {notes && <span className="mt-1 line-clamp-2 block break-words text-sm text-muted-foreground">{notes}</span>}
           <span className="mt-1 block break-words text-sm text-muted-foreground">{details.join(' · ')}</span>
         </span>
         <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />

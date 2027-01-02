@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Trash2 } from 'lucide-react';
+import { ExternalLink, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import ChoiceGroup from '@/components/ChoiceGroup';
 import { toast } from 'sonner';
 import { Deed } from '@/types/deed';
+import { findLink } from '@/utils/eventLink';
 import { addDeed, updateDeed, deleteDeed, restoreDeed, toDateInput, fromDateInput, DEED_CATEGORIES } from '@/utils/deedUtils';
 
 type FormData = Omit<Deed, 'id' | 'date'> & { date: string };
@@ -35,6 +36,7 @@ const DeedForm: React.FC<DeedFormProps> = ({ values, editing, onClose }) => {
     defaultValues: {
       title: values.title ?? '',
       description: values.description ?? '',
+      notes: values.notes ?? '',
       date: toDateInput(values.date ?? new Date()),
       recipient: values.recipient ?? '',
       category: values.category ?? '',
@@ -45,6 +47,8 @@ const DeedForm: React.FC<DeedFormProps> = ({ values, editing, onClose }) => {
 
   const completed = watch('completed');
   const category = watch('category');
+  const notes = watch('notes');
+  const link = /https?:/.test(notes) ? findLink(notes) : null;
   // Keep a category that is no longer on the list, so editing an old deed doesn't lose it.
   const categories = category && !DEED_CATEGORIES.includes(category) ? [...DEED_CATEGORIES, category] : DEED_CATEGORIES;
 
@@ -86,6 +90,11 @@ const DeedForm: React.FC<DeedFormProps> = ({ values, editing, onClose }) => {
             {...register('title', { validate: (v) => !!v.trim() || 'Write a few words about the deed' })}
           />
           {errors.title && <p id="title-error" className="text-sm text-destructive">{errors.title.message}</p>}
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="description">Description <Optional /></Label>
+          <Textarea id="description" rows={3} placeholder="What is it about?" {...register('description')} />
         </div>
 
         <ChoiceGroup
@@ -130,8 +139,19 @@ const DeedForm: React.FC<DeedFormProps> = ({ values, editing, onClose }) => {
         />
 
         <div className="space-y-2">
-          <Label htmlFor="description">Notes <Optional /></Label>
-          <Textarea id="description" rows={3} {...register('description')} />
+          <Label htmlFor="notes">Notes <Optional /></Label>
+          <Textarea id="notes" rows={3} {...register('notes')} />
+          {link && (
+            <a
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Open the event page <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          )}
         </div>
 
         {editing && (

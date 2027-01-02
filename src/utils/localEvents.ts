@@ -13,18 +13,58 @@ export const getSavedZip = (): string => {
 
 export const saveZip = (zip: string): void => localStorage.setItem(ZIP_KEY, zip);
 
-const webSearch = (words: string) => `https://www.google.com/search?q=${encodeURIComponent(words)}`;
+export interface Town {
+  name: string;
+  state: string;
+}
 
-/** JustServe lists volunteer projects and takes a zip code in its address. */
-export const justServeUrl = (zip: string): string => `https://www.justserve.org/projects?location=${zip}`;
+/** The town for a zip code, or null if it can't be found quickly. Some event sites only search by town. */
+export const findTown = async (zip: string): Promise<Town | null> => {
+  try {
+    const response = await fetch(`https://api.zippopotam.us/us/${zip}`, { signal: AbortSignal.timeout(3000) });
+    const place = response.ok && (await response.json()).places?.[0];
+    return place ? { name: place['place name'], state: place['state abbreviation'] } : null;
+  } catch {
+    return null;
+  }
+};
 
-/** Web searches for local events. The site has no listings of its own, so each opens in a new tab. */
-export const localEventSearches = (zip: string): { label: string; url: string }[] =>
+const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+export interface EventLink {
+  label: string;
+  about: string;
+  url: string;
+}
+
+/** Event sites that open with results for a zip code or its town. */
+export const eventSites = (zip: string, town: Town | null): EventLink[] => {
+  const sites = [
+    { label: 'JustServe', about: 'Volunteer projects', url: `https://www.justserve.org/projects?location=${zip}` },
+    {
+      label: 'Red Cross',
+      about: 'Volunteer shifts',
+      url: `https://volunteerconnection.redcross.org/?nd=public_shift_listing&view_id=2&zip_code=${zip}`,
+    },
+    { label: 'Feeding America', about: 'Your nearest food bank', url: `https://www.feedingamerica.org/find-your-local-foodbank?zip=${zip}` },
+  ];
+  if (!town) return sites;
+  const city = slug(town.name);
+  const state = slug(town.state);
+  // Idealist's page for New York City is the one without a state.
+  const idealist = city === 'new-york-city' ? city : `${city}-${state}`;
+  return [
+    { label: 'Eventbrite', about: 'Volunteer events with dates', url: `https://www.eventbrite.com/d/${state}--${city}/volunteer-events/` },
+    { label: 'Idealist', about: 'Volunteer opportunities', url: `https://www.idealist.org/en/volunteer-in-${idealist}` },
+    ...sites,
+  ];
+};
+
+/** Web searches for the kinds of events that those sites don't cover well. */
+export const webSearches = (zip: string): { label: string; url: string }[] =>
   [
-    { label: 'Volunteer events', words: 'volunteer events' },
-    { label: 'Food banks and community meals', words: 'food bank volunteer events' },
     { label: 'Park and neighborhood cleanups', words: 'community cleanup events' },
     { label: 'Animal shelter events', words: 'animal shelter volunteer events' },
     { label: 'Blood drives', words: 'blood drives' },
     { label: 'Charity walks and fundraisers', words: 'charity walk and fundraiser events' },
-  ].map(({ label, words }) => ({ label, url: webSearch(`${words} near ${zip}`) }));
+  ].map(({ label, words }) => ({ label, url: `https://www.google.com/search?q=${encodeURIComponent(`${words} near ${zip}`)}` }));
