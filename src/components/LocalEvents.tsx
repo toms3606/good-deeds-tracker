@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { ExternalLink, Plus, Search } from 'lucide-react';
+import { ExternalLink, Search } from 'lucide-react';
+import AddFromLink from '@/components/AddFromLink';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useDeedForm } from '@/contexts/DeedFormContext';
 import { cleanZip, getSavedZip, isZip, justServeUrl, localEventSearches, saveZip } from '@/utils/localEvents';
 
 const EventLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href, children }) => (
@@ -21,7 +21,6 @@ const EventLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href
 
 /** Enter a zip code to get searches for local events. */
 const LocalEvents: React.FC = () => {
-  const { addDeed } = useDeedForm();
   const [zip, setZip] = useState(getSavedZip);
   const [searched, setSearched] = useState('');
   const [error, setError] = useState(false);
@@ -80,15 +79,10 @@ const LocalEvents: React.FC = () => {
                 </li>
               ))}
             </ul>
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <p className="text-sm">Found one you want to go to?</p>
-              <Button variant="outline" className="h-11" onClick={() => addDeed({ category: 'Community' })}>
-                <Plus /> Add it to my deeds
-              </Button>
-            </div>
           </div>
         )}
       </div>
+      <AddFromLink />
     </section>
   );
 };
