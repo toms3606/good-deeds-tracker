@@ -12,4 +12,4 @@ npm ci
 npm run dev
 ```
 
-The website has no online service yet. Sign-in is a stand-in, and deeds are saved only in the browser.
+The website has no online service yet. There are no accounts: anyone can use every page, and deeds are saved only in the browser.
