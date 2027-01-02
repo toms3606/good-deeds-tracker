@@ -4,7 +4,20 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useDeedForm } from '@/contexts/DeedFormContext';
-import { cleanZip, getSavedZip, isZip, localEventSearches, saveZip } from '@/utils/localEvents';
+import { cleanZip, getSavedZip, isZip, justServeUrl, localEventSearches, saveZip } from '@/utils/localEvents';
+
+const EventLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href, children }) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="flex min-h-12 items-center justify-between gap-3 rounded-lg border px-4 py-2 font-medium text-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  >
+    {children}
+    <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+    <span className="sr-only">(opens in a new tab)</span>
+  </a>
+);
 
 /** Enter a zip code to get searches for local events. */
 const LocalEvents: React.FC = () => {
@@ -55,20 +68,15 @@ const LocalEvents: React.FC = () => {
         {searched && (
           <div className="mt-5">
             <h3 className="font-medium">Near {searched}</h3>
-            <p className="text-sm text-muted-foreground">Each one opens a Google search in a new tab.</p>
+            <p className="text-sm text-muted-foreground">See volunteer projects listed on JustServe.</p>
+            <div className="mt-3">
+              <EventLink href={justServeUrl(searched)}>Projects on JustServe</EventLink>
+            </div>
+            <p className="mt-4 text-sm text-muted-foreground">Or search Google for:</p>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
               {localEventSearches(searched).map(({ label, url }) => (
                 <li key={label}>
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex min-h-12 items-center justify-between gap-3 rounded-lg border px-4 py-2 font-medium text-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {label}
-                    <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span className="sr-only">(opens in a new tab)</span>
-                  </a>
+                  <EventLink href={url}>{label}</EventLink>
                 </li>
               ))}
             </ul>
